@@ -1,0 +1,28 @@
+{
+ "generated_at": "2026-12-18T22:16:04+00:00",
+ "source": "SAIS RSS + report pages",
+ "reports": [],
+ "profiles": [],
+ "failures": [
+  {
+   "report_id": 13571,
+   "error": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "report_id": 13563,
+   "error": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "report_id": 13561,
+   "error": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "report_id": 13559,
+   "error": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "report_id": 13557,
+   "error": "HTTPError: HTTP Error 403: Forbidden"
+  }
+ ]
+}
