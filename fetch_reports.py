@@ -1,7 +1,7 @@
 """Fetch the latest Northern Cairngorms SAIS reports (via the SAIS RSS index), parse them, save data/reports.json.
 Polite: identifies itself, pauses between requests, never retries aggressively. A failed report keeps its previous
 stored copy, marked stale, with its ORIGINAL retrieval time, so nothing old is passed off as current."""
-import json, pathlib, re, sys, time, urllib.request
+import json, pathlib, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from sais_parser import parse_report
 from sais_profile import parse_profile
@@ -12,10 +12,19 @@ BASE = "https://www.sais.gov.uk/northern-cairngorms/?report_id={}"
 PROF = "https://www.sais.gov.uk/snow_profile/{}/"
 
 
+class FetchError(Exception):
+    """HTTP failure with enough detail (status, server headers, start of body) to diagnose a block."""
+
+
 def http_get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        hdrs = {k: e.headers.get(k) for k in ("server", "cf-ray", "cf-mitigated", "retry-after") if e.headers.get(k)}
+        body = " ".join(e.read(400).decode("utf-8", "replace").split())[:160]
+        raise FetchError(f"HTTP {e.code} {e.reason}; headers={hdrs}; body starts: {body!r}") from e
 
 
 def feed_items(xml, n):
