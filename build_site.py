@@ -29,8 +29,10 @@ var gen=new Date(D.generated_at),age=(Date.now()-gen)/36e5;
 document.getElementById('meta').textContent='Last collection: '+gen.toLocaleString('en-GB',{timeZone:'Europe/London'})+' (UK time). Source: SAIS RSS and report pages.';
 var al=document.getElementById('alerts');
 if(age>36)al.innerHTML+='<div class="note"><strong>Stale data:</strong> last successful collection was '+Math.round(age)+' hours ago.</div>';
+if(D.reports.some(function(r){return r.not_retrieved}))al.innerHTML+='<div class="note"><strong>Earlier reports not yet collected:</strong> SAIS only serves the latest report page to automated requests, so this dashboard collects each report as it is published and the five-day history builds up over time. Use the links on the dashed cards for missing days.</div>';
 D.failures.forEach(function(f){al.innerHTML+='<div class="note"><strong>Collection problem:</strong> '+e(f.source||('report '+f.report_id))+' – '+e(f.error)+'. Older stored data is marked stale where used.</div>'});
 D.reports.forEach(function(r){
+ if(r.not_retrieved){document.getElementById('cards').innerHTML+='<div class="card" style="border-style:dashed"><strong>'+e(dt(r.feed_date))+'</strong><br><span class="b x">NOT RETRIEVED</span><p>This report has not been collected yet. Open it in a browser:</p><a href="'+e(r.source_url)+'">Original report</a> \u00b7 <a href="'+e((r.pdf_urls||[])[0])+'">PDF</a></div>';return}
  var d=dt(r.observations_date||r.feed_date),st=r.stale?'<span class="b x">STALE – retrieved '+e(r.retrieved_at)+'</span>':'';
  var pn=r.problems.length?r.problems.map(function(p){return e(p.name)}).join(', '):'None listed';
  document.getElementById('cards').innerHTML+='<div class="card"><strong>'+e(d)+'</strong> '+st+'<span class="lbl">Observed hazard</span>'+badge(r.observed_hazard)+'<span class="lbl">Forecast hazard</span>'+badge(r.forecast_hazard)+'<span class="lbl">Avalanche problems</span>'+pn+'<span class="lbl"><a href="'+e(r.source_url)+'">Original report</a></span></div>';
