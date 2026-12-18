@@ -10,6 +10,8 @@ UA = "NCAvalancheDashboard/0.1 (internal forecaster support tool)"
 RSS = "https://www.sais.gov.uk/feed/rss/?area=2"
 BASE = "https://www.sais.gov.uk/northern-cairngorms/?report_id={}"
 PROF = "https://www.sais.gov.uk/snow_profile/{}/"
+PDF = "https://www.sais.gov.uk/_pdf/{}/"
+AREA = "https://www.sais.gov.uk/northern-cairngorms/"
 
 
 class FetchError(Exception):
@@ -37,38 +39,57 @@ def feed_items(xml, n):
     return out
 
 
-def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None):
+def _day(r):
+    return r.get("observations_date") or r.get("feed_date") or ""
+
+
+def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_dir="data/saved"):
+    """SAIS serves only the LATEST report page to automated clients (individual ?report_id= pages get a Cloudflare bot
+    challenge, which this tool does not try to get round). So: read the latest report each run and keep every report
+    already collected, so the five-day history builds up. Days not collected show as NOT RETRIEVED with links."""
     out = pathlib.Path(out)
     old = json.loads(out.read_text()) if out.exists() else {}
-    prev = {r["report_id"]: r for r in old.get("reports", [])}
+    stored = {r["report_id"]: r for r in old.get("reports", []) if not r.get("not_retrieved")}
     prev_p = {p["profile_id"]: p for p in old.get("profiles", [])}
     now = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
-    failures, reports = [], []
+    failures = []
     try:
         items = feed_items(get(RSS), n)
         if not items:
             raise ValueError("RSS contained no report items (format change?)")
     except Exception as e:
         failures.append({"source": "rss", "error": f"{type(e).__name__}: {e}"})
-        items = [{"id": i, "feed_date": prev[i].get("feed_date")} for i in sorted(prev, reverse=True)[:n]]
-    for k, it in enumerate(items):
-        if k:
-            time.sleep(pause)
-        url = BASE.format(it["id"])
+        items = []
+    feed_dates = {it["id"]: it["feed_date"] for it in items}
+    try:
+        r = parse_report(get(AREA), retrieved_at=now)
+        if r["report_id"] is None:
+            raise ValueError("no report id (PDF link) found on the latest-report page")
+        r["source_url"], r["feed_date"] = BASE.format(r["report_id"]), feed_dates.get(r["report_id"])
+        stored[r["report_id"]] = r
+    except Exception as e:
+        failures.append({"source": "latest report page", "error": f"{type(e).__name__}: {e}"})
+    # Pages the user saved from their own browser (data/saved/*.html) are imported once.
+    for f in sorted(pathlib.Path(saved_dir).glob("*.html")) if pathlib.Path(saved_dir).exists() else []:
         try:
-            r = parse_report(get(url), source_url=url, retrieved_at=now)
-            if r["report_id"] not in (None, it["id"]):
-                r["warnings"].append(f"PDF link id {r['report_id']} differs from feed id {it['id']}")
-            r["report_id"], r["feed_date"] = it["id"], it["feed_date"]
-            reports.append(r)
+            r = parse_report(f.read_text(encoding="utf-8", errors="replace"), retrieved_at=now)
+            rid = r["report_id"]
+            if rid and not stored.get(rid, {}).get("manual_upload"):
+                r.update(source_url=BASE.format(rid), feed_date=feed_dates.get(rid), manual_upload=True)
+                stored[rid] = r
         except Exception as e:
-            failures.append({"report_id": it["id"], "error": f"{type(e).__name__}: {e}"})
-            if it["id"] in prev:
-                reports.append(dict(prev[it["id"]], stale=True))
-    reports.sort(key=lambda r: (r.get("observations_date") or r.get("feed_date") or ""), reverse=True)
-    # Snow profiles: the five listed on the newest report's page. A failed profile keeps its previous copy (stale)
+            failures.append({"source": f"saved file {f.name}", "error": f"{type(e).__name__}: {e}"})
+    reports = list(stored.values())
+    for it in items:
+        if it["id"] not in stored:
+            reports.append({"report_id": it["id"], "feed_date": it["feed_date"], "not_retrieved": True, "problems": [], "warnings": [],
+                            "source_url": BASE.format(it["id"]), "pdf_urls": [PDF.format(it["id"])]})
+    reports.sort(key=_day, reverse=True)
+    reports = reports[:n]
+    # Snow profiles: the five listed on the newest retrieved report. A failed profile keeps its previous copy (stale)
     # or becomes a visible "not retrieved" placeholder; nothing is estimated.
-    plist = list(reports[0].get("snow_profiles", []))[:n] if reports else []
+    src = next((r for r in reports if r.get("snow_profiles")), None)
+    plist = list(src["snow_profiles"])[:n] if src else []
     if not plist:
         plist = [{"profile_id": i, "url": PROF.format(i), "observed_at": prev_p[i].get("observed_at")} for i in sorted(prev_p, reverse=True)[:n]]
     profiles = []
@@ -83,7 +104,7 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None):
             profiles.append(dict(prev_p[it["profile_id"]], stale=True) if it["profile_id"] in prev_p else
                             {"profile_id": it["profile_id"], "source_url": it["url"], "observed_at": it.get("observed_at"), "not_retrieved": True})
     profiles.sort(key=lambda p: p.get("observed_at") or "", reverse=True)
-    data = {"generated_at": now, "source": "SAIS RSS + report pages", "reports": reports, "profiles": profiles, "failures": failures}
+    data = {"generated_at": now, "source": "SAIS RSS, latest report page, snow profile pages", "reports": reports, "profiles": profiles, "failures": failures}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1))
     return data
@@ -94,4 +115,4 @@ if __name__ == "__main__":
     print(f"{len(d['reports'])} reports, {len(d['profiles'])} profiles, {len(d['failures'])} failures")
     for f in d["failures"]:
         print("FAILED:", f)
-    sys.exit(0 if d["reports"] and not d["failures"] else 1)
+    sys.exit(0 if any(not r.get("not_retrieved") for r in d["reports"]) and not d["failures"] else 1)
