@@ -88,3 +88,14 @@ def test_site_embeds_sticky_state(tmp_path):
 def test_site_builds_before_any_data_exists(tmp_path):
     build_site.build(tmp_path / "missing.json", tmp_path / "i.html", tmp_path / "none.json")
     assert "no report collection has run yet" in (tmp_path / "i.html").read_text()
+
+def test_http_403_error_carries_diagnostics(monkeypatch):
+    import io, urllib.error, email.message
+    h = email.message.Message(); h["server"] = "cloudflare"; h["cf-mitigated"] = "challenge"
+    def fake(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", h, io.BytesIO(b"<html>Just a moment...</html>"))
+    monkeypatch.setattr(fr.urllib.request, "urlopen", fake)
+    with pytest.raises(fr.FetchError) as e:
+        fr.http_get("https://example.invalid/x")
+    msg = str(e.value)
+    assert "HTTP 403" in msg and "cloudflare" in msg and "challenge" in msg and "Just a moment" in msg
