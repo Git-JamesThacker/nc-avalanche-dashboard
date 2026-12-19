@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T10:57:32+00:00",
+ "generated_at": "2026-12-19T13:45:42+00:00",
  "source": "SAIS RSS, latest report page, snow profile pages",
  "reports": [
   {
@@ -7,7 +7,7 @@
    "area": "Northern Cairngorms",
    "report_id": 13571,
    "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13571",
-   "retrieved_at": "2026-12-19T10:57:32+00:00",
+   "retrieved_at": "2026-12-19T13:45:42+00:00",
    "pdf_urls": [
     "https://www.sais.gov.uk/_pdf/13571/",
     "https://www.sais.gov.uk/_pdf/13571/?bw=1"
@@ -147,7 +147,7 @@
    "source": "SAIS",
    "profile_id": 21197,
    "source_url": "https://www.sais.gov.uk/snow_profile/21197/",
-   "retrieved_at": "2026-12-19T10:57:32+00:00",
+   "retrieved_at": "2026-12-19T13:45:42+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-18T11:45",
    "observer": "KM",
@@ -217,7 +217,7 @@
    "source": "SAIS",
    "profile_id": 21191,
    "source_url": "https://www.sais.gov.uk/snow_profile/21191/",
-   "retrieved_at": "2026-12-19T10:57:32+00:00",
+   "retrieved_at": "2026-12-19T13:45:42+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-17T11:20",
    "observer": "DG",
@@ -279,7 +279,7 @@
    "source": "SAIS",
    "profile_id": 21189,
    "source_url": "https://www.sais.gov.uk/snow_profile/21189/",
-   "retrieved_at": "2026-12-19T10:57:32+00:00",
+   "retrieved_at": "2026-12-19T13:45:42+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-16T12:25",
    "observer": "DG",
@@ -311,7 +311,7 @@
    "source": "SAIS",
    "profile_id": 21187,
    "source_url": "https://www.sais.gov.uk/snow_profile/21187/",
-   "retrieved_at": "2026-12-19T10:57:32+00:00",
+   "retrieved_at": "2026-12-19T13:45:42+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-15T12:00",
    "observer": "KG",
@@ -343,7 +343,7 @@
    "source": "SAIS",
    "profile_id": 21186,
    "source_url": "https://www.sais.gov.uk/snow_profile/21186/",
-   "retrieved_at": "2026-12-19T10:57:32+00:00",
+   "retrieved_at": "2026-12-19T13:45:42+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-14T12:00",
    "observer": "KG",
