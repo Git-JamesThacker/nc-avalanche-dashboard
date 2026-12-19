@@ -1,7 +1,141 @@
 {
- "generated_at": "2026-12-19T13:45:42+00:00",
+ "generated_at": "2026-12-19T19:28:06+00:00",
  "source": "SAIS RSS, latest report page, snow profile pages",
  "reports": [
+  {
+   "source": "SAIS",
+   "area": "Northern Cairngorms",
+   "report_id": 13577,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13577",
+   "retrieved_at": "2026-12-19T19:28:06+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13577/",
+    "https://www.sais.gov.uk/_pdf/13577/?bw=1"
+   ],
+   "forecast_valid_from": "2026-12-19T18:00:00",
+   "forecast_valid_to": "2026-12-20T18:00:00",
+   "forecast_hazard": "Moderate",
+   "forecast_headline": "Fresh unstable windslab will be deposited on E through S to SW aspects above 800m. Fragile cornices will also form above these aspects.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "800m",
+     "trend": "Increasing",
+     "trend_note": "Increasing through the day,",
+     "likely_locations": [
+      "Gully Tops",
+      "Gullies",
+      "Coire Rims",
+      "Ridge Flanks",
+      "Coire Headwalls"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "blue"
+      ],
+      [
+       "Isolated",
+       "gray"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "blue"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ]
+    },
+    {
+     "name": "Cornice",
+     "elevation_text": "900m",
+     "trend": "Increasing",
+     "trend_note": "Increasing through the day.",
+     "likely_locations": [
+      "Gully Tops",
+      "Coire Rims",
+      "Coire Headwalls"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "blue"
+      ],
+      [
+       "Isolated",
+       "gray"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "blue"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ]
+    }
+   ],
+   "forecast_stability": "Fresh unstable windslab will be deposited in wind sheltered areas, mainly on East through South to South-West aspects above 800 metres. Initially much will form on bare ground, but as the depth increases weaknesses will develop. Fragile cornices will build above these aspects. The old snowpack will refreeze and be hard and stable. The avalanche hazard will be Moderate.",
+   "forecast_weather": "Winds will be moderate during the evening, then strengthening to gale force North-North-Westerly for the rest of the period. The freezing level will be around 1300 metres until 05:00, when it is expected to drop below the summits and steadily lower through the day to be around 500 metres by the end of the afternoon. Sleet over the higher summits will change before dawn to heavy snowfall to increasingly lower levels during the day.",
+   "forecast_comments": null,
+   "observations_date": "2026-12-19",
+   "observed_hazard": "Low",
+   "observed_weather": "Overnight precipitation fell as snow above around 950 metres. Winds were mainly South-Easterly, very strong overnight easing through the day. During the day the freezing level rose to around 1250m.",
+   "observed_stability": "Fresh windslab has been deposited in wind sheltered areas, mainly on North-West to North-East aspects above 1000 metres. Areas gaining depth are generally localised. During the day some consolidation was observed. The avalanche hazard is Low.",
+   "mountain_conditions": "Icy paths and patches during the morning, with significant rime formation on the ground. Winds 30-40mph easing through the day. Cloud base around 900m.",
+   "snow_profiles": [
+    {
+     "profile_id": 21205,
+     "url": "https://www.sais.gov.uk/snow_profile/21205/",
+     "observed_at": "2026-12-19T11:55"
+    },
+    {
+     "profile_id": 21197,
+     "url": "https://www.sais.gov.uk/snow_profile/21197/",
+     "observed_at": "2026-12-18T11:45"
+    },
+    {
+     "profile_id": 21191,
+     "url": "https://www.sais.gov.uk/snow_profile/21191/",
+     "observed_at": "2026-12-17T11:20"
+    },
+    {
+     "profile_id": 21189,
+     "url": "https://www.sais.gov.uk/snow_profile/21189/",
+     "observed_at": "2026-12-16T12:25"
+    },
+    {
+     "profile_id": 21187,
+     "url": "https://www.sais.gov.uk/snow_profile/21187/",
+     "observed_at": "2026-12-15T12:00"
+    }
+   ],
+   "warnings": [],
+   "feed_date": "2026-12-19"
+  },
   {
    "source": "SAIS",
    "area": "Northern Cairngorms",
@@ -129,25 +263,89 @@
    "pdf_urls": [
     "https://www.sais.gov.uk/_pdf/13559/"
    ]
-  },
-  {
-   "report_id": 13557,
-   "feed_date": "2026-12-14",
-   "not_retrieved": true,
-   "problems": [],
-   "warnings": [],
-   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13557",
-   "pdf_urls": [
-    "https://www.sais.gov.uk/_pdf/13557/"
-   ]
   }
  ],
  "profiles": [
   {
    "source": "SAIS",
+   "profile_id": 21205,
+   "source_url": "https://www.sais.gov.uk/snow_profile/21205/",
+   "retrieved_at": "2026-12-19T19:28:06+00:00",
+   "area": "Northern Cairngorms",
+   "observed_at": "2026-12-19T11:55",
+   "observer": "KM",
+   "grid": "001040",
+   "altitude_m": 1115.0,
+   "aspect_deg": 355.0,
+   "incline_deg": 25.0,
+   "location": "Coire Cas headwall",
+   "air_temp_c": 0.2,
+   "wind_dir_deg": 130.0,
+   "wind_speed_mph": 25.0,
+   "cloud_pct": 100.0,
+   "precip_code": "6 - Snow Showers",
+   "drift": "N",
+   "snow_depth_cm": 65.0,
+   "rain_at_900": "Y",
+   "summit_air_temp_c": -0.2,
+   "summit_wind_speed_mph": 42.0,
+   "observed_hazard": "Low",
+   "forecast_hazard": "Moderate",
+   "max_temp_gradient_c_per_10cm": 0.3,
+   "layers": [
+    {
+     "depth_cm": 11.0,
+     "comments": null,
+     "F": "3",
+     "F2": "na",
+     "E": 0.5,
+     "R": "4F",
+     "e": "Snowball"
+    },
+    {
+     "depth_cm": 16.0,
+     "comments": null,
+     "F": "3",
+     "F2": "na",
+     "E": 0.5,
+     "R": "1F",
+     "e": "Snowball"
+    },
+    {
+     "depth_cm": 25.0,
+     "comments": null,
+     "F": "6b",
+     "F2": "na",
+     "E": 2.0,
+     "R": "K",
+     "e": null
+    }
+   ],
+   "snow_temps": [
+    {
+     "depth_cm": 0.0,
+     "temp_c": -0.2
+    },
+    {
+     "depth_cm": 10.0,
+     "temp_c": -0.3
+    },
+    {
+     "depth_cm": 20.0,
+     "temp_c": 0.0
+    },
+    {
+     "depth_cm": 30.0,
+     "temp_c": 0.0
+    }
+   ],
+   "warnings": []
+  },
+  {
+   "source": "SAIS",
    "profile_id": 21197,
    "source_url": "https://www.sais.gov.uk/snow_profile/21197/",
-   "retrieved_at": "2026-12-19T13:45:42+00:00",
+   "retrieved_at": "2026-12-19T19:28:06+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-18T11:45",
    "observer": "KM",
@@ -217,7 +415,7 @@
    "source": "SAIS",
    "profile_id": 21191,
    "source_url": "https://www.sais.gov.uk/snow_profile/21191/",
-   "retrieved_at": "2026-12-19T13:45:42+00:00",
+   "retrieved_at": "2026-12-19T19:28:06+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-17T11:20",
    "observer": "DG",
@@ -279,7 +477,7 @@
    "source": "SAIS",
    "profile_id": 21189,
    "source_url": "https://www.sais.gov.uk/snow_profile/21189/",
-   "retrieved_at": "2026-12-19T13:45:42+00:00",
+   "retrieved_at": "2026-12-19T19:28:06+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-16T12:25",
    "observer": "DG",
@@ -311,7 +509,7 @@
    "source": "SAIS",
    "profile_id": 21187,
    "source_url": "https://www.sais.gov.uk/snow_profile/21187/",
-   "retrieved_at": "2026-12-19T13:45:42+00:00",
+   "retrieved_at": "2026-12-19T19:28:06+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-15T12:00",
    "observer": "KG",
@@ -330,38 +528,6 @@
    "rain_at_900": "N",
    "summit_air_temp_c": 0.7,
    "summit_wind_speed_mph": 0.0,
-   "observed_hazard": "Low",
-   "forecast_hazard": "Low",
-   "max_temp_gradient_c_per_10cm": 0.0,
-   "layers": [],
-   "snow_temps": [],
-   "warnings": [
-    "No snow temperature readings found."
-   ]
-  },
-  {
-   "source": "SAIS",
-   "profile_id": 21186,
-   "source_url": "https://www.sais.gov.uk/snow_profile/21186/",
-   "retrieved_at": "2026-12-19T13:45:42+00:00",
-   "area": "Northern Cairngorms",
-   "observed_at": "2026-12-14T12:00",
-   "observer": "KG",
-   "grid": null,
-   "altitude_m": 1245.0,
-   "aspect_deg": null,
-   "incline_deg": 0.0,
-   "location": null,
-   "air_temp_c": 0.0,
-   "wind_dir_deg": null,
-   "wind_speed_mph": 0.0,
-   "cloud_pct": 100.0,
-   "precip_code": "0 - None",
-   "drift": "N",
-   "snow_depth_cm": 0.0,
-   "rain_at_900": "Y",
-   "summit_air_temp_c": 6.1,
-   "summit_wind_speed_mph": 50.0,
    "observed_hazard": "Low",
    "forecast_hazard": "Low",
    "max_temp_gradient_c_per_10cm": 0.0,
