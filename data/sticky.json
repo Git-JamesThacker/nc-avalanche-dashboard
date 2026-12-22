@@ -1,11 +1,11 @@
 {
  "ok": true,
  "live": true,
- "checked_at": "2026-12-22T15:55:08+00:00",
- "last_success_at": "2026-12-22T15:55:08+00:00",
+ "checked_at": "2026-12-22T21:13:21+00:00",
+ "last_success_at": "2026-12-22T21:13:21+00:00",
  "source_url": "https://www.sais.gov.uk/",
- "title": "Forecast provision in Torridon",
- "text": "Forecast provision in Torridon\nFor operational reasons, we will be delaying the start of forecasting services in Torridon. Where possible, we will try to keep the Blog up to date with images.\nNew forecast format\nClick here\nto watch a short video explaining the new forecast layout.",
- "hash": "d0e6cfdd450230b46966725c3725e09d64dc802a5468c77a9726d1920b91fced",
- "first_seen": "2026-12-18T22:16:13+00:00"
+ "title": "Issues with the map overlay",
+ "text": "Issues with the map overlay\nFor awareness, there is a glitch with the mapping which means that there is a delay between publishing the new forecast and the hazard layer on the map updating. At the latest, the mapping should be updated by 6pm each day. We are currently working on a solution to this.\nForecasting in Torridon\nWe plan to start our forecasting service in Torridon at the end of the month, with the first report being published on Thursday 31st.\nNew forecast format\nClick here\nto watch a short video explaining the new forecast layout.",
+ "hash": "bee683b4b6eeafe074658d2415d5794ed1be6271dc5687ea365128d09d981b54",
+ "first_seen": "2026-12-22T21:13:21+00:00"
 }
