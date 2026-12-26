@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-12-25T21:02:01+00:00",
- "source": "SAIS RSS, latest report page, snow profile pages",
+ "generated_at": "2026-12-26T08:33:33+00:00",
+ "source": "SAIS RSS, latest report page, report PDFs, snow profile pages",
  "reports": [
   {
    "source": "SAIS",
    "area": "Northern Cairngorms",
    "report_id": 13605,
    "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13605",
-   "retrieved_at": "2026-12-25T21:02:01+00:00",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
    "pdf_urls": [
     "https://www.sais.gov.uk/_pdf/13605/",
     "https://www.sais.gov.uk/_pdf/13605/?bw=1"
@@ -55,6 +55,11 @@
        "Small",
        "blue"
       ]
+     ],
+     "aspects": [
+      "N",
+      "NE",
+      "E"
      ]
     },
     {
@@ -94,6 +99,11 @@
        "Small",
        "blue"
       ]
+     ],
+     "aspects": [
+      "N",
+      "NE",
+      "E"
      ]
     }
    ],
@@ -475,12 +485,643 @@
    "feed_date": "2026-12-21"
   }
  ],
+ "history": [
+  {
+   "source": "SAIS",
+   "area": "Northern Cairngorms",
+   "report_id": 13605,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13605",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13605/",
+    "https://www.sais.gov.uk/_pdf/13605/?bw=1"
+   ],
+   "forecast_valid_from": "2026-12-25T18:00:00",
+   "forecast_valid_to": "2026-12-26T18:00:00",
+   "forecast_hazard": "Low",
+   "forecast_headline": "New unstable windslab will be deposited mainly on N-E aspects above 900m. Areas gaining depth not expected to be extensive. Unstable cornices building above these aspects.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "900m",
+     "trend": "Increasing",
+     "trend_note": "Windslab deposition from early morning throughout the day.",
+     "likely_locations": [
+      "Gully Tops",
+      "Gullies",
+      "Coire Rims",
+      "Coire Headwalls"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "gray"
+      ],
+      [
+       "Isolated",
+       "blue"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "gray"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ],
+     "aspects": [
+      "N",
+      "NE",
+      "E"
+     ]
+    },
+    {
+     "name": "Cornice",
+     "elevation_text": "1000m",
+     "trend": "Increasing",
+     "trend_note": "Building throughout the day.",
+     "likely_locations": [
+      "Gully Tops",
+      "Coire Rims",
+      "Coire Headwalls"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "gray"
+      ],
+      [
+       "Isolated",
+       "blue"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "gray"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ],
+     "aspects": [
+      "N",
+      "NE",
+      "E"
+     ]
+    }
+   ],
+   "forecast_stability": "The old snowpack will be stable and its surface will refreeze. New unstable windslab will be deposited throughout the day in wind sheltered areas, mainly on North to East aspects above 900 metres. Areas gaining depth are not expected to be extensive. Unstable cornices will start to build above these aspects. The avalanche hazard will be Low.",
+   "forecast_weather": "Winds will be gale force, South-South-Westerly overnight veering West South-Westerly during the day. It is expected to be dry and mild this evening with the freezing level above the summits. From midnight precipitation will initially fall as sleet over the higher summits, then increasingly turning to snow down to around 600 metres by the end of the period. The freezing level will lower to around 700 metres.",
+   "forecast_comments": "Merry Christmas to one and all from SAIS North Cairngorms team.",
+   "observations_date": "2026-12-25",
+   "observed_hazard": "Low",
+   "observed_weather": "It was a mild dry day, with the freezing level above the summits. Winds were strong West-South-Westerly.",
+   "observed_stability": "The snowpack continues to thaw and consolidate at all levels, and is generally stable. Greatest accumulations lie on North-West through North to East aspects above 950 metres. The avalanche hazard is Low.",
+   "mountain_conditions": "Wet snowpack. Good visibility. Winds 30-40 mph.",
+   "snow_profiles": [
+    {
+     "profile_id": 21235,
+     "url": "https://www.sais.gov.uk/snow_profile/21235/",
+     "observed_at": "2026-12-25T11:20"
+    },
+    {
+     "profile_id": 21230,
+     "url": "https://www.sais.gov.uk/snow_profile/21230/",
+     "observed_at": "2026-12-24T11:25"
+    },
+    {
+     "profile_id": 21222,
+     "url": "https://www.sais.gov.uk/snow_profile/21222/",
+     "observed_at": "2026-12-23T11:18"
+    },
+    {
+     "profile_id": 21217,
+     "url": "https://www.sais.gov.uk/snow_profile/21217/",
+     "observed_at": "2026-12-22T12:01"
+    },
+    {
+     "profile_id": 21216,
+     "url": "https://www.sais.gov.uk/snow_profile/21216/",
+     "observed_at": "2026-12-22T10:49"
+    }
+   ],
+   "warnings": [],
+   "feed_date": "2026-12-25"
+  },
+  {
+   "source": "SAIS",
+   "area": "Northern Cairngorms",
+   "report_id": 13600,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13600",
+   "retrieved_at": "2026-12-25T15:24:20+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13600/",
+    "https://www.sais.gov.uk/_pdf/13600/?bw=1"
+   ],
+   "forecast_valid_from": "2026-12-24T18:00:00",
+   "forecast_valid_to": "2026-12-25T18:00:00",
+   "forecast_hazard": "Low",
+   "forecast_headline": "The snowpack will continue to thaw and consolidate at all levels, and will be generally stable. The surface of the older snowpack will remain firm.",
+   "problems": [
+    {
+     "name": "No distinct avalanche problem",
+     "elevation_text": null,
+     "trend": null,
+     "trend_note": null,
+     "likely_locations": [],
+     "distribution_raw": null,
+     "size_raw": null
+    }
+   ],
+   "forecast_stability": "The snowpack will continue to thaw and consolidate at all levels, and will be generally stable. The surface of the older snowpack will remain firm. Greatest accumulations of snow will lie on North-West through North to East aspects above 950 metres. The avalanche hazard will be Low.",
+   "forecast_weather": "It is expected to be mild, with the freezing level remaining above all the summits. Light rain at all levels is expected during the evening and morning. Storm force West-South-Westerly winds will ease and back South-Westerly overnight.",
+   "forecast_comments": "Another mild day in prospect.",
+   "observations_date": "2026-12-24",
+   "observed_hazard": "Low",
+   "observed_weather": "It was a mild day, with the freezing level well above the summits. Light showers fell as rain at all levels. Winds were very strong Westerly, back ing South-Westerly during the morning.",
+   "observed_stability": "The snowpack is thawing and consolidating at all levels, and is generally stable. The surface of the older snowpack remains firm. Greatest accumulations of snow lie on North-West through North to East aspects above 950 metres. The avalanche hazard is Low.",
+   "mountain_conditions": "Small icy patches remain on some paths above around 800m. Midday temperature at the summit of Cairn Gorm (1245m) was +3.8C. Cloudy on the tops.",
+   "snow_profiles": [
+    {
+     "profile_id": 21230,
+     "url": "https://www.sais.gov.uk/snow_profile/21230/",
+     "observed_at": "2026-12-24T11:25"
+    },
+    {
+     "profile_id": 21222,
+     "url": "https://www.sais.gov.uk/snow_profile/21222/",
+     "observed_at": "2026-12-23T11:18"
+    },
+    {
+     "profile_id": 21217,
+     "url": "https://www.sais.gov.uk/snow_profile/21217/",
+     "observed_at": "2026-12-22T12:01"
+    },
+    {
+     "profile_id": 21216,
+     "url": "https://www.sais.gov.uk/snow_profile/21216/",
+     "observed_at": "2026-12-22T10:49"
+    },
+    {
+     "profile_id": 21211,
+     "url": "https://www.sais.gov.uk/snow_profile/21211/",
+     "observed_at": "2026-12-21T12:00"
+    }
+   ],
+   "warnings": [],
+   "feed_date": "2026-12-24"
+  },
+  {
+   "source": "SAIS",
+   "area": "Northern Cairngorms",
+   "report_id": 13594,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13594",
+   "retrieved_at": "2026-12-24T15:19:11+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13594/",
+    "https://www.sais.gov.uk/_pdf/13594/?bw=1"
+   ],
+   "forecast_valid_from": "2026-12-23T18:00:00",
+   "forecast_valid_to": "2026-12-24T18:00:00",
+   "forecast_hazard": "Low",
+   "forecast_headline": "Wet snow will present a limited threat of instability with the onset of rain. Greatest North-West through North to East aspects above 1200 metres.",
+   "problems": [
+    {
+     "name": "Wet snow",
+     "elevation_text": "1200m",
+     "trend": "Decreasing",
+     "trend_note": "Instabilities a limited threat as snow turns to rain at all levels.",
+     "likely_locations": [
+      "Coire Rims"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "gray"
+      ],
+      [
+       "Isolated",
+       "blue"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "gray"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ]
+    }
+   ],
+   "forecast_stability": "Fresh wet snow will be present above 1200 metres initially, thawing with the onset of rain. Accumulations are expected to be negligible presenting a limited threat of instability as temperatures rise. The older snowpack will be firm and stable, gradually softening as temperatures rise. The greatest amounts of snow will be present in North facing coires, outwith these areas extensive snow loss is anticipated. The avalanche hazard will be Low.",
+   "forecast_weather": "Some snow will fall at summit levels in the evening and first part of the night, after which precipitation will be rain at all levels. Winds will be Westerly back ing to South-Westerly remaining gale to storm force. The freezing level will be around 1200 metres in the evening rising to 2200 metres by dawn.",
+   "forecast_comments": null,
+   "observations_date": "2026-12-23",
+   "observed_hazard": "Low",
+   "observed_weather": "Precipitation fell as wet snow above 700 metres overnight, before transitioning to rain at all but summit levels by dawn. Winds were West-South-Westerly very strong to gale force. The freezing level was around 1200 metres at midday.",
+   "observed_stability": "By dawn fresh windslab accumulations deposited overnight were saturated and subject to slow consolidation. Older snow patches were still firm and stable but increasingly wet in the rising temperatures. Above 1000 metres surfaces are icy, but subject to slow thaw in areas scoured by the wind. The avalanche hazard is Low.",
+   "mountain_conditions": "Wind gusts of 97 mph recorded on the summit of Cairn Gorm at 1245 metres. Progress very difficult at higher elevations. Cloudy on the tops with some fleeting breaks at times. Icy paths and hillsides despite the thaw.",
+   "snow_profiles": [
+    {
+     "profile_id": 21222,
+     "url": "https://www.sais.gov.uk/snow_profile/21222/",
+     "observed_at": "2026-12-23T11:18"
+    },
+    {
+     "profile_id": 21217,
+     "url": "https://www.sais.gov.uk/snow_profile/21217/",
+     "observed_at": "2026-12-22T12:01"
+    },
+    {
+     "profile_id": 21216,
+     "url": "https://www.sais.gov.uk/snow_profile/21216/",
+     "observed_at": "2026-12-22T10:49"
+    },
+    {
+     "profile_id": 21211,
+     "url": "https://www.sais.gov.uk/snow_profile/21211/",
+     "observed_at": "2026-12-21T12:00"
+    },
+    {
+     "profile_id": 21210,
+     "url": "https://www.sais.gov.uk/snow_profile/21210/",
+     "observed_at": "2026-12-20T11:20"
+    }
+   ],
+   "warnings": [],
+   "feed_date": "2026-12-23"
+  },
+  {
+   "source": "SAIS",
+   "area": "Northern Cairngorms",
+   "report_id": 13590,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13590",
+   "retrieved_at": "2026-12-23T15:26:03+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13590/",
+    "https://www.sais.gov.uk/_pdf/13590/?bw=1"
+   ],
+   "forecast_valid_from": "2026-12-22T18:00:00",
+   "forecast_valid_to": "2026-12-23T18:00:00",
+   "forecast_hazard": "Low",
+   "forecast_headline": "Unstable windslab will develop on North-West, through North to East aspects above 950 metres overnight. A slow stabilising trend anticipated later as temperatures rise.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "950m",
+     "trend": "Decreasing",
+     "trend_note": "A stabilizing trend as the temperature rises.",
+     "likely_locations": [
+      "Gully Sidewalls",
+      "Coire Rims",
+      "Crag Aprons"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "gray"
+      ],
+      [
+       "Isolated",
+       "blue"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "gray"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ]
+    }
+   ],
+   "forecast_stability": "Unstable windslab will continue to develop overnight on North-West through North to East aspects above 950 metres. Accumulations will be shallow and avoidable in most cases, presenting in areas such as gully sidewalls, the tops of crag aprons and around coire rims. Later, the snow will become moist, resulting in slow consolidation. Slopes exposed to the wind will remain icy at higher elevations. The avalanche hazard will be Low.",
+   "forecast_weather": "Precipitation is expected to fall as snow above 700 metres in the first part of the night. This will transition gradually to rain, with wet snow confined to the highest summits and plateau areas above 1100 metres. Winds will be Southerly very strong, veering to the West-South-West, gale to storm force for much of the day. The freezing level will rise to 1300 metres by morning.",
+   "forecast_comments": "Isolated windslab will present a limited threat in steep terrain early in the period, stabilising later.",
+   "observations_date": "2026-12-22",
+   "observed_hazard": "Low",
+   "observed_weather": "A predominately dry day with very strong West-South-Westerly winds. The freezing level was around 800 metres at midday.",
+   "observed_stability": "Unstable windslab is present on North to East aspects above 950 metres. These accumulations are shallow and avoidable in most cases, however they are sensitive and found in steep terrain such as gully sidewalls and the tops of crag aprons. Elsewhere the old snowpack is firm and stable. Areas exposed to the wind are scoured and icy. The avalanche hazard is Low.",
+   "mountain_conditions": "Wind scoured and bare ice on windward aspects. Cloudy on the tops with some bright spells later. Winds 20-30 mph with some stronger gusts at times.",
+   "snow_profiles": [
+    {
+     "profile_id": 21217,
+     "url": "https://www.sais.gov.uk/snow_profile/21217/",
+     "observed_at": "2026-12-22T12:01"
+    },
+    {
+     "profile_id": 21216,
+     "url": "https://www.sais.gov.uk/snow_profile/21216/",
+     "observed_at": "2026-12-22T10:49"
+    },
+    {
+     "profile_id": 21211,
+     "url": "https://www.sais.gov.uk/snow_profile/21211/",
+     "observed_at": "2026-12-21T12:00"
+    },
+    {
+     "profile_id": 21210,
+     "url": "https://www.sais.gov.uk/snow_profile/21210/",
+     "observed_at": "2026-12-20T11:20"
+    },
+    {
+     "profile_id": 21205,
+     "url": "https://www.sais.gov.uk/snow_profile/21205/",
+     "observed_at": "2026-12-19T11:55"
+    }
+   ],
+   "warnings": [],
+   "feed_date": "2026-12-22"
+  },
+  {
+   "source": "SAIS",
+   "area": "Northern Cairngorms",
+   "report_id": 13583,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13583",
+   "retrieved_at": "2026-12-22T15:28:48+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13583/",
+    "https://www.sais.gov.uk/_pdf/13583/?bw=1"
+   ],
+   "forecast_valid_from": "2026-12-21T18:00:00",
+   "forecast_valid_to": "2026-12-22T18:00:00",
+   "forecast_hazard": "Low",
+   "forecast_headline": "Limited areas of windslab on North-West to North-East aspects above 1000 metres.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "1000m",
+     "trend": "Constant",
+     "trend_note": "Windslab remains present.",
+     "likely_locations": [
+      "Gully Tops",
+      "Coire Rims"
+     ],
+     "distribution_raw": [
+      [
+       "Widespread",
+       "gray"
+      ],
+      [
+       "Specific",
+       "gray"
+      ],
+      [
+       "Isolated",
+       "blue"
+      ]
+     ],
+     "size_raw": [
+      [
+       "Large",
+       "gray"
+      ],
+      [
+       "Medium",
+       "gray"
+      ],
+      [
+       "Small",
+       "blue"
+      ]
+     ]
+    }
+   ],
+   "forecast_stability": "Limited areas of windslab will be found on North-West to North-East aspects above 1000 metres where it is overlying the old snow. These are not extensive and will be confined to mainly gully tops and coire rims. The old snowpack will be firm with good stability. Wind exposed terrain will be scoured with snow overlying bare ground in many locations. The avalanche hazard will be Low.",
+   "forecast_weather": "A dry forecast with just a trace of snow overnight. Very strong West-South-Westerlies throughout the forecast period with the freezing level hovering around 800 metres.",
+   "forecast_comments": "A very transient ridge building on Tuesday.",
+   "observations_date": "2026-12-21",
+   "observed_hazard": "Low",
+   "observed_weather": "After a dry evening, a band of precipitation became established after first light. This fell as snow above mid mountain level by the afternoon. Freezing level around 850 metres at midday.",
+   "observed_stability": "In deep accumulations, small pockets of windslab has developed on North-West to North-East aspects above 1000 metres where overlying the existing old snowpack. These are not extensive and confined to wind sheltered locations. The old snowpack is firm with good stability. Wind exposed terrain is scoured with snow overlying bare ground in many locations. The avalanche hazard is Low.",
+   "mountain_conditions": "Above 1000 metres, snow depth continues to slowly build. Cover is generally still thin in most locations with any drifts being small in nature. Ice developing on many surfaces. A brief clearing in the morning, otherwise poor visibility. Winds approx 10mph or less in sheltered coires.",
+   "snow_profiles": [
+    {
+     "profile_id": 21211,
+     "url": "https://www.sais.gov.uk/snow_profile/21211/",
+     "observed_at": "2026-12-21T12:00"
+    },
+    {
+     "profile_id": 21210,
+     "url": "https://www.sais.gov.uk/snow_profile/21210/",
+     "observed_at": "2026-12-20T11:20"
+    },
+    {
+     "profile_id": 21205,
+     "url": "https://www.sais.gov.uk/snow_profile/21205/",
+     "observed_at": "2026-12-19T11:55"
+    },
+    {
+     "profile_id": 21197,
+     "url": "https://www.sais.gov.uk/snow_profile/21197/",
+     "observed_at": "2026-12-18T11:45"
+    },
+    {
+     "profile_id": 21191,
+     "url": "https://www.sais.gov.uk/snow_profile/21191/",
+     "observed_at": "2026-12-17T11:20"
+    }
+   ],
+   "warnings": [],
+   "feed_date": "2026-12-21"
+  },
+  {
+   "source": "SAIS",
+   "source_type": "pdf",
+   "pdf_only": true,
+   "area": "Northern Cairngorms",
+   "report_id": 13578,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13578",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13578/"
+   ],
+   "forecast_valid_from": "2026-12-20T18:00:00",
+   "forecast_valid_to": "2026-12-21T18:00:00",
+   "forecast_hazard": "Moderate",
+   "forecast_headline": "Fresh unstable windslab will start to develop around dawn on North West, through North to East aspects above 1000 metres. Gully tops, coire rims and headwalls will be most affected.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "1000m",
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "NW"
+     ],
+     "trend": "Increasing",
+     "trend_note": "Development of windslab from the morning.",
+     "likely_locations": [],
+     "distribution_raw": null,
+     "size_raw": null
+    }
+   ],
+   "forecast_stability": "Fresh unstable windslab will develop on North-West through North to East aspects above 1000 metres. Areas most likely to be affected will be gully tops, coire rims and headwalls. Wind exposed terrain will be scoured with snow overlying bare ground at lower elevations. The old snowpack will be well bonded with greatest accumulations found in high North facing coires and on plateaus. The avalanche hazard will be Moderate.",
+   "forecast_weather": "Strong North-Westerlies will ease, back to the South before increasing once again to become gale force over the high summits. These will ease once again towards the late afternoon and veer to the South-West. It will be a dry evening with snow falling as low as 500 metres before rising to 700 metres in the afternoon. The freezing level will be 600 metres, rising to around 800 metres during the day.",
+   "forecast_comments": "Small amounts of fresh snow expected over the forecast period but there is currently large amounts of unconsolidated snow on Southern aspects that will be redistributed with the change in wind direction.",
+   "observations_date": null,
+   "observed_hazard": null,
+   "observed_weather": null,
+   "observed_stability": null,
+   "mountain_conditions": null,
+   "snow_profiles": [],
+   "warnings": [],
+   "feed_date": "2026-12-20"
+  },
+  {
+   "source": "SAIS",
+   "source_type": "pdf",
+   "pdf_only": true,
+   "area": "Northern Cairngorms",
+   "report_id": 13577,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13577",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13577/"
+   ],
+   "forecast_valid_from": "2026-12-19T18:00:00",
+   "forecast_valid_to": "2026-12-20T18:00:00",
+   "forecast_hazard": "Moderate",
+   "forecast_headline": "Fresh unstable windslab will be deposited on E through S to SW aspects above 800m. Fragile cornices will also form above these aspects.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "800m",
+     "aspects": [
+      "E",
+      "SE",
+      "S",
+      "SW"
+     ],
+     "trend": "Increasing",
+     "trend_note": "Increasing through the day,",
+     "likely_locations": [],
+     "distribution_raw": null,
+     "size_raw": null
+    },
+    {
+     "name": "Cornice",
+     "elevation_text": "900m",
+     "aspects": [
+      "E",
+      "SE",
+      "S",
+      "SW"
+     ],
+     "trend": "Increasing",
+     "trend_note": "Increasing through the day.",
+     "likely_locations": [],
+     "distribution_raw": null,
+     "size_raw": null
+    }
+   ],
+   "forecast_stability": "Fresh unstable windslab will be deposited in wind sheltered areas, mainly on East through South to South-West aspects above 800 metres. Initially much will form on bare ground, but as the depth increases weaknesses will develop. Fragile cornices will build above these aspects. The old snowpack will refreeze and be hard and stable. The avalanche hazard will be Moderate.",
+   "forecast_weather": "Winds will be moderate during the evening, then strengthening to gale force North-North-Westerly for the rest of the period. The freezing level will be around 1300 metres until 05:00, when it is expected to drop below the summits and steadily lower through the day to be around 500 metres by the end of the afternoon. Sleet over the higher summits will change before dawn to heavy snowfall to increasingly lower levels during the day.",
+   "forecast_comments": null,
+   "observations_date": null,
+   "observed_hazard": null,
+   "observed_weather": null,
+   "observed_stability": null,
+   "mountain_conditions": null,
+   "snow_profiles": [],
+   "warnings": [],
+   "feed_date": "2026-12-19"
+  },
+  {
+   "source": "SAIS",
+   "source_type": "pdf",
+   "pdf_only": true,
+   "area": "Northern Cairngorms",
+   "report_id": 13571,
+   "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13571",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
+   "pdf_urls": [
+    "https://www.sais.gov.uk/_pdf/13571/"
+   ],
+   "forecast_valid_from": "2026-12-18T18:00:00",
+   "forecast_valid_to": "2026-12-19T18:00:00",
+   "forecast_hazard": "Low",
+   "forecast_headline": "Fresh windslab will be deposited overnight, mainly on NW through N to E aspects above 1000m. Surface instabilities developing during the day due to milder temperatures.",
+   "problems": [
+    {
+     "name": "Wind slab",
+     "elevation_text": "1000m",
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "NW"
+     ],
+     "trend": "Increasing",
+     "trend_note": "Windslab will develop overnight.",
+     "likely_locations": [],
+     "distribution_raw": null,
+     "size_raw": null
+    }
+   ],
+   "forecast_stability": "Fresh windslab will be deposited overnight in wind sheltered areas, mainly on North-West through North to East aspects above 1000 metres. Accumulations gaining depth are not expected to be extensive. During the milder day surface instabilities will develop in these deposits. The older snowpack will freeze overnight and will be stable. The avalanche hazard will be Low.",
+   "forecast_weather": "Overnight winds will be very strong Southerly backing South-South-Easterly; during the day they will ease and eventually back Easterly. Snow is expected overnight above around 900 metres; the day will be mainly dry with some sleety showers at the highest levels. The freezing level will be around 1000 metres overnight, rising during the morning to just above the summits.",
+   "forecast_comments": null,
+   "observations_date": null,
+   "observed_hazard": null,
+   "observed_weather": null,
+   "observed_stability": null,
+   "mountain_conditions": null,
+   "snow_profiles": [],
+   "warnings": [],
+   "feed_date": "2026-12-18"
+  }
+ ],
  "profiles": [
   {
    "source": "SAIS",
    "profile_id": 21235,
    "source_url": "https://www.sais.gov.uk/snow_profile/21235/",
-   "retrieved_at": "2026-12-25T21:02:01+00:00",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-25T11:20",
    "observer": "KM",
@@ -512,7 +1153,7 @@
    "source": "SAIS",
    "profile_id": 21230,
    "source_url": "https://www.sais.gov.uk/snow_profile/21230/",
-   "retrieved_at": "2026-12-25T21:02:01+00:00",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-24T11:25",
    "observer": "KM",
@@ -544,7 +1185,7 @@
    "source": "SAIS",
    "profile_id": 21222,
    "source_url": "https://www.sais.gov.uk/snow_profile/21222/",
-   "retrieved_at": "2026-12-25T21:02:01+00:00",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-23T11:18",
    "observer": "JT",
@@ -623,7 +1264,7 @@
    "source": "SAIS",
    "profile_id": 21217,
    "source_url": "https://www.sais.gov.uk/snow_profile/21217/",
-   "retrieved_at": "2026-12-25T21:02:01+00:00",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-22T12:01",
    "observer": "JT",
@@ -711,7 +1352,7 @@
    "source": "SAIS",
    "profile_id": 21216,
    "source_url": "https://www.sais.gov.uk/snow_profile/21216/",
-   "retrieved_at": "2026-12-25T21:02:01+00:00",
+   "retrieved_at": "2026-12-26T08:33:33+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-22T10:49",
    "observer": "JT",
