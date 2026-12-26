@@ -54,19 +54,34 @@ def _sections(start_h2):
     return {k: " ".join(v) or None for k, v in out.items()}
 
 
-def _problems(soup):
+WEDGES = ["NW", "W", "SW", "S", "SE", "E", "NE", "N"]     # drawing order of the 8 wedges in the SAIS compass graphic
+COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+_BLUE, _GREY = "#0670b8", "#d6d6d6"
+
+
+def _problems(soup, warnings):
     res = []
     for prob in soup.select("div.problem"):
         h3 = prob.find("h3")
         item = {"name": _text(h3), "elevation_text": None, "trend": None, "trend_note": None,
                 "likely_locations": [_text(x) for x in prob.select(".likelylocation")],
                 # Meter bars are drawn with colour classes only; kept raw, NOT interpreted.
-                "distribution_raw": None, "size_raw": None}
+                "distribution_raw": None, "size_raw": None, "aspects": None}
         for it in prob.select(".problem__item"):
             title = _text(it.select_one(".problem__title"))
             if title == "Aspect/Elevation":
                 t = [x.get_text(strip=True) for x in it.find_all("text") if re.search(r"\d+\s*m", x.get_text())]
                 item["elevation_text"] = t[0] if t else None
+                fills = []
+                for pth in it.select("svg path[style]"):
+                    m = re.search(r"fill:\s*(#[0-9a-fA-F]{6})", pth.get("style", ""))
+                    if m and m.group(1).lower() in (_BLUE, _GREY):
+                        fills.append(m.group(1).lower())
+                if len(fills) == 8:
+                    sel = {n for n, f in zip(WEDGES, fills) if f == _BLUE}
+                    item["aspects"] = [a for a in COMPASS if a in sel]
+                else:
+                    warnings.append(f"Aspect compass not read for problem {item['name']!r}: found {len(fills)} wedge fills, expected 8.")
             elif title == "Trend":
                 b = it.find("b")
                 item["trend"] = _text(b)
@@ -131,7 +146,7 @@ def parse_report(html, source_url=None, retrieved_at=None):
         "forecast_valid_from": _valid_dt("Valid from", soup), "forecast_valid_to": _valid_dt("Valid to", soup),
         "forecast_hazard": forecast_hazard,            # as published (heading)
         "forecast_headline": _text(top_p),
-        "problems": _problems(soup),
+        "problems": _problems(soup, warnings),
         "forecast_stability": fc.get("Forecast snow stability & avalanche hazard"),
         "forecast_weather": fc.get("Forecast weather influences"),
         "forecast_comments": fc.get("Comments"),

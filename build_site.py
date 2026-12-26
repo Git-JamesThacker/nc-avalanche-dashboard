@@ -1,48 +1,128 @@
 """Build site/index.html from data/reports.json (static page; all text is escaped when rendered)."""
-import json, pathlib
+import json, os, pathlib
 
 PAGE = r'''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
-<title>Northern Cairngorms – recent SAIS reports</title>
+<title>Northern Cairngorms – SAIS reports dashboard</title>
+<meta name="theme-color" content="#07090a">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#14212b;--mute:#55636f;--line:#d3dae0;--ok:#1f7a3d;--okbg:#e3f3e8;--warn:#8a5a00;--warnbg:#fff3d6;--link:#0b5cad}
-@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--card:#18222b;--ink:#e8eef3;--mute:#9fb0bd;--line:#2c3a46;--ok:#6fd08c;--okbg:#17341f;--warn:#f0c060;--warnbg:#3a2c0a;--link:#7ab8f5}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}main{max-width:1100px;margin:auto;padding:16px}
-a{color:var(--link)}h1{font-size:1.4rem}.sub{color:var(--mute)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.card,section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.lbl{display:block;font-size:.75rem;text-transform:uppercase;color:var(--mute);margin-top:6px}
-.b{display:inline-block;font-weight:700;border:2px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:99px;padding:1px 8px}.b.x{border:2px solid var(--warn);background:var(--warnbg);color:var(--warn)}
-.scroll{overflow-x:auto}.note{background:var(--warnbg);border-left:5px solid var(--warn);padding:8px 12px;border-radius:6px;margin:10px 0}
-details{border-top:1px solid var(--line);padding:6px 0}dl{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:4px 12px}dt{color:var(--mute)}dd{margin:0}
-@media(max-width:560px){dl{grid-template-columns:1fr}}</style></head><body><main>
-<h1>Northern Cairngorms – recent SAIS reports</h1>
-<div id="sticky"></div><p class="sub" id="meta"></p><div id="alerts"></div>
-<p class="note"><strong>Decision support only.</strong> Official SAIS information, shown as published. This page never assigns a hazard category: if a value is missing it says so. A missing mention of avalanche activity is not evidence that none occurred.</p>
-<div class="grid" id="cards"></div><section><h2>Daily detail</h2><div id="detail"></div></section>
-<section><h2>Snow profiles</h2><div id="sp"></div></section></main>
+:root{color-scheme:dark;--bg:#07090a;--card:#12171a;--card2:#181f23;--ink:#ffffff;--body:#e8eef0;--mute:#a9b6bc;--line:#27323a;--ok:#3ddc84;--okbg:#0e2a1b;--warn:#ffb84d;--warnbg:#2a2008;--link:#5cf0a0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 8% -8%,#0f2a1c 0,transparent 62%),var(--bg);color:var(--body);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:auto;padding:30px 18px 70px}
+a{color:var(--link);text-underline-offset:3px}a:hover{color:#fff}:focus-visible{outline:2px solid var(--ok);outline-offset:3px;border-radius:4px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--ok);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:.15rem 0 .2rem;font-size:2.1rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+h2{margin:0 0 .9rem;font-size:1.15rem;font-weight:750;letter-spacing:-.005em;color:var(--ink);padding-left:12px;border-left:3px solid var(--ok)}
+.sub,.mut{color:var(--mute)}.sub{margin:.2rem 0 .9rem}.sm{font-size:.78rem}
+.stamp{color:var(--mute);font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card)}
+.stamp i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);margin-right:8px}
+section,.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 34px rgba(0,0,0,.45)}
+section{padding:20px 20px 16px;margin:18px 0}.card{padding:16px;transition:border-color .2s,box-shadow .2s}.card:hover{border-color:#2f6b4b;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(61,220,132,.25)}
+.card.dashed{border-style:dashed;box-shadow:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.scroll{overflow-x:auto}
+.date{font-size:1.05rem;font-weight:750;color:var(--ink)}.valid{margin:.35rem 0 .2rem;padding:8px 10px;border-radius:10px;background:#0b1110;border:1px solid var(--line);font-size:.86rem;color:var(--body)}
+.lbl{display:block;margin-top:10px;font-size:.7rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.valid .lbl{margin:0 0 2px}
+.b{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;font-weight:800;font-size:.84rem;letter-spacing:.04em;background:var(--okbg);color:#7dffb4;border:1.5px solid var(--ok)}
+.b.x{background:var(--warnbg);color:#ffd9a0;border-color:var(--warn)}.b.h-low{background:#ccff66;color:#000;border-color:#ccff66}.b.h-moderate{background:#ffff00;color:#000;border-color:#ffff00}.b.h-considerable{background:#ff9900;color:#000;border-color:#ff9900}.b.h-high{background:#ff0000;color:#000;border-color:#ff0000}.b.h-very-high{background:#000;color:#fff;border-color:#ff0000;border-width:2px}
+.roses{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.rose{text-align:center;width:104px;line-height:1.35}.rose svg{display:block;margin:0 auto 2px;max-width:100%;height:auto}.asp{font-weight:700;color:var(--ink);font-size:.82rem}.none{margin-top:4px;color:var(--mute)}
+.links{margin-top:12px;font-size:.9rem}
+.note{background:var(--warnbg);color:#ffe9c4;border-left:5px solid var(--warn);padding:11px 14px;border-radius:10px;margin:12px 0}
+.strip{display:grid;gap:10px 8px;align-items:center;min-width:660px}.strip .h{color:var(--mute);font-size:.7rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}.strip .c{text-align:center;color:var(--ink)}
+.facts{margin:16px 0 4px;padding-left:20px}.facts li{margin:.25rem 0}.facts strong{color:var(--ink)}
+details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0}summary{cursor:pointer;color:var(--ink);list-style:revert}summary strong{font-weight:750}
+dl{margin:.7rem 0 .3rem;display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:6px 16px}dt{color:var(--mute)}dd{margin:0;color:var(--body)}
+@media(max-width:600px){dl{grid-template-columns:1fr}h1{font-size:1.6rem}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:6px 0 4px}
+.tile{position:relative;display:block;padding:14px 40px 14px 16px;border:1px solid var(--line);border-radius:14px;background:#0f1417;color:var(--body);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+.tile:hover,.tile:focus-visible{border-color:var(--ok);box-shadow:0 0 0 1px rgba(61,220,132,.3),0 10px 24px rgba(0,0,0,.4);transform:translateY(-1px);color:var(--body)}
+.tile .g{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ok)}
+.tile .t{display:block;margin:2px 0 3px;font-weight:750;color:var(--ink);font-size:1.02rem}.tile .d{display:block;color:var(--mute);font-size:.86rem;line-height:1.4}
+.tile .go{position:absolute;top:12px;right:14px;color:var(--ok);font-size:1.1rem}
+.tile .chip{display:inline-block;margin-top:8px;padding:1px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--warnbg);color:#ffd9a0;border:1px solid var(--warn)}
+.tiles.small{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.tiles.small .tile{padding:10px 36px 10px 14px}.tiles.small .t{font-size:.95rem;margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0}.ctl label{color:var(--mute);font-size:.85rem}.ctl input{margin-left:8px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color-scheme:dark}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}.btn{display:inline-block;border:1.5px solid var(--ok);background:var(--ok);color:#04120a;font:inherit;font-weight:800;padding:9px 18px;border-radius:12px;cursor:pointer;text-decoration:none}.btn.alt{background:transparent;color:var(--link)}.btn:hover{filter:brightness(1.12)}
+textarea#sm_txt{width:100%;margin-top:10px;background:#0b1110;color:var(--body);border:1px solid var(--line);border-radius:10px;padding:12px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.chk{margin-top:8px;padding:10px 12px;border-radius:10px;background:#0b1110;border:1px solid var(--line)}.chk .ok{color:#7dffb4}.chk .bad{color:#ff8a8a}.chk .warn{color:var(--warn)}
+textarea#sm_draft{width:100%;margin-top:6px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}.ctl select{margin-left:8px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color-scheme:dark}
+table{border-collapse:collapse;width:100%;min-width:640px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:.9rem}th{background:#0d1214;color:var(--ink)}
+.foot{max-width:1180px;margin:0 auto;padding:18px 18px 40px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem;text-align:center}
+</style></head><body><main>
+<header class="top"><div><div class="eyebrow">Scottish Avalanche Information Service \u00b7 Northern Cairngorms</div><h1>Avalanche Reports Dashboard</h1><p class="sub" id="meta"></p></div><div class="stamp" id="stamp"></div></header>
+<div id="sticky"></div><div id="alerts"></div>
+<p class="note"><strong>Decision support only.</strong> Official SAIS information, shown as published and dated by the day each report was published. This page never assigns a hazard category: where a value is missing it says so, and a missing mention of avalanche activity is not evidence that none occurred.</p>
+<section><h2>Trend at a glance</h2><div class="scroll" id="trend"></div><ul class="facts" id="facts"></ul></section>
+<section><h2>Weekly snowpack summary: draft with Copilot</h2><div id="summary"></div></section>
+<section><h2>Timeline</h2><p class="sub">Reports are dated by the day SAIS published them; each shows the forecast for the next period. Each rose shows the aspects of an avalanche problem (green wedges, N at the top), read from the SAIS compass graphic.</p><div class="grid" id="cards"></div></section>
+<section><h2>Daily detail</h2><div id="detail"></div></section>
+<section><h2>Snow profiles</h2><div id="sp"></div></section>
+<section><h2>Forecaster links</h2><div id="links"></div></section>
+<section><h2>Source and data quality</h2><div class="scroll" id="dq"></div></section>
+</main>
+<footer class="foot">&copy; 2026 Scottish Avalanche Information Service / James Thacker. Internal Use Only.</footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 var D=JSON.parse(document.getElementById('data').textContent);
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function badge(v){return v?'<span class="b">● '+e(v.toUpperCase())+'</span>':'<span class="b x">NOT PUBLISHED</span>'}
-function dt(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'Unknown date'}
+function fdate(d,o){return d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'}):'Unknown date'}
+function hm(iso){if(!iso)return'?';var d=new Date(iso),h=d.getHours(),m=d.getMinutes(),ap=h>=12?'pm':'am';h=h%12||12;return h+(m?'.'+('0'+m).slice(-2):'')+ap+' '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function pub(r){return r.feed_date||r.observations_date||(r.forecast_valid_from||'').slice(0,10)||null}
+function valid(r){return r.forecast_valid_from?hm(r.forecast_valid_from)+' \u2192 '+hm(r.forecast_valid_to):'period not published'}
+function badge(v,pdf){return v?'<span class="b h-'+e(v.toLowerCase().replace(/ /g,'-'))+'">\u25cf '+e(v.toUpperCase())+'</span>':(pdf?'<span class="b x">NOT IN PDF</span>':'<span class="b x">NOT PUBLISHED</span>')}
 var gen=new Date(D.generated_at),age=(Date.now()-gen)/36e5;
-document.getElementById('meta').textContent='Last collection: '+gen.toLocaleString('en-GB',{timeZone:'Europe/London'})+' (UK time). Source: SAIS RSS and report pages.';
+document.getElementById('meta').textContent='Source: SAIS RSS, latest report page, report PDFs and snow profile pages.';
+document.getElementById('stamp').innerHTML='<i></i>Last collection '+e(gen.toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+' UK time';
 var al=document.getElementById('alerts');
 if(age>36)al.innerHTML+='<div class="note"><strong>Stale data:</strong> last successful collection was '+Math.round(age)+' hours ago.</div>';
-if(D.reports.some(function(r){return r.not_retrieved}))al.innerHTML+='<div class="note"><strong>Earlier reports not yet collected:</strong> SAIS only serves the latest report page to automated requests, so this dashboard collects each report as it is published and the five-day history builds up over time. Use the links on the dashed cards for missing days.</div>';
-D.failures.forEach(function(f){al.innerHTML+='<div class="note"><strong>Collection problem:</strong> '+e(f.source||('report '+f.report_id))+' – '+e(f.error)+'. Older stored data is marked stale where used.</div>'});
-D.reports.forEach(function(r){
- if(r.not_retrieved){document.getElementById('cards').innerHTML+='<div class="card" style="border-style:dashed"><strong>'+e(dt(r.feed_date))+'</strong><br><span class="b x">NOT RETRIEVED</span><p>This report has not been collected yet. Open it in a browser:</p><a href="'+e(r.source_url)+'">Original report</a> \u00b7 <a href="'+e((r.pdf_urls||[])[0])+'">PDF</a></div>';return}
- var d=dt(r.observations_date||r.feed_date),st=r.stale?'<span class="b x">STALE – retrieved '+e(r.retrieved_at)+'</span>':'';
- var pn=r.problems.length?r.problems.map(function(p){return e(p.name)}).join(', '):'None listed';
- document.getElementById('cards').innerHTML+='<div class="card"><strong>'+e(d)+'</strong> '+st+'<span class="lbl">Observed hazard</span>'+badge(r.observed_hazard)+'<span class="lbl">Forecast hazard</span>'+badge(r.forecast_hazard)+'<span class="lbl">Avalanche problems</span>'+pn+'<span class="lbl"><a href="'+e(r.source_url)+'">Original report</a></span></div>';
- var pr=r.problems.map(function(p){return e(p.name)+(p.elevation_text?' ('+e(p.elevation_text)+')':'')+(p.trend?', trend '+e(p.trend):'')+(p.trend_note?': '+e(p.trend_note):'')+(p.likely_locations.length?'. Likely locations: '+e(p.likely_locations.join(', ')):'')}).join('<br>')||'None listed';
- var rows=[['Forecast valid',(r.forecast_valid_from||'?').replace('T',' ')+' to '+(r.forecast_valid_to||'?').replace('T',' ')],['Avalanche problems',pr],['Forecast stability',e(r.forecast_stability)],['Forecast weather',e(r.forecast_weather)],['Comments',e(r.forecast_comments)],['Observed weather',e(r.observed_weather)],['Observed snowpack',e(r.observed_stability)],['Mountain conditions',e(r.mountain_conditions)]];
- var dl=rows.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+(x[1]||'Not published')+'</dd>'}).join('');
- var w=r.warnings.length?'<dt>Parser warnings</dt><dd>'+e(r.warnings.join('; '))+'</dd>':'';
- var pdf=(r.pdf_urls||[]).map(function(u){return'<a href="'+e(u)+'">PDF</a>'}).join(' · ');
- document.getElementById('detail').innerHTML+='<details><summary><strong>'+e(d)+'</strong> – observed '+e(r.observed_hazard||'not published')+', forecast '+e(r.forecast_hazard||'not published')+'</summary><dl>'+dl+w+'<dt>Links</dt><dd><a href="'+e(r.source_url)+'">SAIS report '+e(r.report_id)+'</a> '+pdf+'</dd></dl></details>';
-});
+if(D.reports.some(function(r){return r.not_retrieved}))al.innerHTML+='<div class="note"><strong>Some reports not yet collected:</strong> SAIS only serves the latest report page to automated requests, so earlier days come from the official report PDF where possible. Use the links on the dashed cards for missing days.</div>';
+D.failures.forEach(function(f){al.innerHTML+='<div class="note"><strong>Collection problem:</strong> '+e(f.source||(f.profile_id?('profile '+f.profile_id):('report '+f.report_id)))+' \u2013 '+e(f.error)+'. Older stored data is marked stale where used.</div>'});
+var R=D.reports.slice().sort(function(a,b){return(pub(a)||'')<(pub(b)||'')?-1:1});
+function rose(a,sz){var c=sz/2,r=c-12,ord=['N','NE','E','SE','S','SW','W','NW'],sel=a||[],o='<svg viewBox="0 0 '+sz+' '+sz+'" width="'+sz+'" height="'+sz+'" role="img" aria-label="Aspects: '+(a?(a.length?a.join(', '):'none'):'not read')+'">';
+ ord.forEach(function(n,i){var on=sel.indexOf(n)>=0,a0=(i*45-22.5-90)*Math.PI/180,a1=(i*45+22.5-90)*Math.PI/180;
+  o+='<path d="M'+c+' '+c+' L'+(c+r*Math.cos(a0)).toFixed(1)+' '+(c+r*Math.sin(a0)).toFixed(1)+' A'+r+' '+r+' 0 0 1 '+(c+r*Math.cos(a1)).toFixed(1)+' '+(c+r*Math.sin(a1)).toFixed(1)+' Z" style="fill:'+(on?'var(--ok)':'#26313a')+';stroke:var(--card);stroke-width:1.5"><title>'+n+(on?' (selected)':'')+'</title></path>'});
+ [['N',c,9],['E',sz-4,c+3],['S',c,sz-2],['W',4,c+3]].forEach(function(l){o+='<text x="'+l[1]+'" y="'+l[2]+'" text-anchor="middle" style="fill:#fff;font:700 9px system-ui,Arial,sans-serif">'+l[0]+'</text>'});
+ return o+'</svg>'}
+function prob(r){var P=r.problems||[];if(!P.length)return'<div class="none">None listed</div>';
+ return'<div class="roses">'+P.map(function(p){var a=p.aspects;return'<div class="rose">'+rose(a,100)+'<strong>'+e(p.name)+'</strong><div class="asp">'+(a?(a.length?e(a.join(' ')):'no aspects'):'aspects not read')+'</div><div class="mut sm">'+e([p.elevation_text,p.trend].filter(Boolean).join(' \u00b7 '))+'</div><div class="mut sm">'+(a?'SAIS graphic':'see original report')+'</div></div>'}).join('')+'</div>'}
+function pdet(r){var P=r.problems||[];return P.length?P.map(function(p){return'<strong>'+e(p.name)+'</strong>'+(p.elevation_text?' \u00b7 '+e(p.elevation_text):'')+(p.trend?' \u00b7 trend '+e(p.trend):'')+(p.trend_note?': '+e(p.trend_note):'')+(p.aspects?'<br>Aspects: '+e(p.aspects.join(' ')):'')+(p.likely_locations&&p.likely_locations.length?'<br>Likely locations: '+e(p.likely_locations.join(', ')):'')}).join('<br><br>'):'None listed'}
+// ---- trend at a glance
+var OK=R.filter(function(r){return!r.not_retrieved});
+function row(l,cells){return'<div class="h">'+l+'</div>'+cells.map(function(c){return'<div class="c">'+c+'</div>'}).join('')}
+var g='<div class="strip" style="grid-template-columns:116px repeat('+R.length+',minmax(104px,1fr))">';
+g+=row('Published',R.map(function(r){return'<strong>'+e(fdate(pub(r)))+'</strong>'}));
+g+=row('Observed hazard',R.map(function(r){return r.not_retrieved?'<span class="b x">NO DATA</span>':badge(r.observed_hazard,r.pdf_only)}));
+g+=row('Forecast hazard',R.map(function(r){return r.not_retrieved?'<span class="b x">NO DATA</span>':badge(r.forecast_hazard)}));
+g+=row('Problems',R.map(function(r){if(r.not_retrieved)return'\u2013';var P=r.problems||[];return P.length?P.map(function(p){return e(p.name)+(p.trend?'<div class="mut sm">'+e(p.trend)+'</div>':'')}).join(''):'<span class="mut">None listed</span>'}));
+g+=row('Aspects',R.map(function(r){var P=(r.problems||[]).filter(function(p){return p.aspects});return P.length?P.map(function(p){return'<span class="asp">'+e(p.aspects.join(' '))+'</span>'}).join('<br>'):'\u2013'}));
+document.getElementById('trend').innerHTML=g+'</div>';
+function cnt(a){var m={};a.forEach(function(x){m[x]=(m[x]||0)+1});return m}
+function describe(m,n,w){var k=Object.keys(m);return k.length===1?w+' was <strong>'+e(k[0])+'</strong> in '+(n===1?'the 1 report':'all '+n+' reports')+'.':w+': '+k.map(function(x){return e(x)+' in '+m[x]}).join(', ')+'.'}
+var facts=[];
+if(OK.length){facts.push(describe(cnt(OK.map(function(r){return r.forecast_hazard||'not published'})),OK.length,'Forecast hazard'));
+ var wo=OK.filter(function(r){return r.observed_hazard});
+ facts.push(wo.length?describe(cnt(wo.map(function(r){return r.observed_hazard})),wo.length,'Observed hazard')+(wo.length<OK.length?' '+(OK.length-wo.length)+' report'+(OK.length-wo.length>1?'s do':' does')+' not include it (forecast-only PDF).':''):'No observed hazard is available in the retrieved reports.');
+ var names={};OK.forEach(function(r){(r.problems||[]).forEach(function(p){(names[p.name]=names[p.name]||[]).push(p.trend||'no trend')})});
+ var nk=Object.keys(names);if(!nk.length)facts.push('No avalanche problems were listed in the retrieved reports.');
+ nk.forEach(function(n){var c=cnt(names[n]);facts.push('<strong>'+e(n)+'</strong> was listed in '+names[n].length+' of '+OK.length+' reports (trend: '+Object.keys(c).map(function(t){return e(t)+' \u00d7'+c[t]}).join(', ')+').')})}
+if(R.length>OK.length)facts.push((R.length-OK.length)+' report'+(R.length-OK.length>1?'s':'')+' not yet collected.');
+document.getElementById('facts').innerHTML=facts.map(function(f){return'<li>'+f+'</li>'}).join('');
+// ---- timeline cards
+var cards='';
+R.forEach(function(r){var dd=fdate(pub(r));
+ if(r.not_retrieved){cards+='<div class="card dashed"><div class="date">Published '+e(dd)+'</div><span class="b x">NOT RETRIEVED</span><p class="mut">This report has not been collected yet. Open it in a browser:</p><a href="'+e(r.source_url)+'">Original report</a> \u00b7 <a href="'+e((r.pdf_urls||[])[0])+'">PDF</a></div>';return}
+ cards+='<div class="card"><div class="date">Published '+e(dd)+'</div><div class="valid"><span class="lbl">Forecast for the next period</span>'+e(valid(r))+'</div>'+(r.stale?'<span class="b x">STALE \u2013 retrieved '+e(r.retrieved_at)+'</span>':'')+(r.pdf_only?'<div class="mut sm">From the official PDF: forecast part only</div>':'')+'<span class="lbl">Observed hazard</span>'+badge(r.observed_hazard,r.pdf_only)+'<span class="lbl">Forecast hazard</span>'+badge(r.forecast_hazard)+'<span class="lbl">Avalanche problems</span>'+prob(r)+'<div class="links"><a href="'+e(r.source_url)+'">Original report</a></div></div>'});
+document.getElementById('cards').innerHTML=cards;
+// ---- daily detail
+var det='';
+R.slice().reverse().forEach(function(r){if(r.not_retrieved)return;
+ var rows=[['Published',e(fdate(pub(r),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))],['Forecast for the next period',e(valid(r))],['Avalanche problems',pdet(r),1],['Forecast stability',e(r.forecast_stability)],['Forecast weather',e(r.forecast_weather)],['Comments',e(r.forecast_comments)],['Observed weather',e(r.observed_weather)],['Observed snowpack',e(r.observed_stability)],['Mountain conditions',e(r.mountain_conditions)]];
+ var dl=rows.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+(x[1]||(r.pdf_only?'Not in the PDF':'Not published'))+'</dd>'}).join('');
+ var w=r.warnings&&r.warnings.length?'<dt>Parser warnings</dt><dd>'+e(r.warnings.join('; '))+'</dd>':'';
+ var pdf=(r.pdf_urls||[]).map(function(u){return' \u00b7 <a href="'+e(u)+'">PDF</a>'}).join('');
+ det+='<details><summary><strong>Published '+e(fdate(pub(r)))+'</strong> \u2013 observed '+e(r.observed_hazard||(r.pdf_only?'not in PDF':'not published'))+', forecast '+e(r.forecast_hazard||'not published')+'</summary><dl>'+dl+w+'<dt>Links</dt><dd><a href="'+e(r.source_url)+'">SAIS report '+e(r.report_id)+'</a>'+pdf+'</dd></dl></details>'});
+document.getElementById('detail').innerHTML=det||'<p class="mut">No reports retrieved yet.</p>';
 (function(){
 var PR=(D.profiles||[]).slice().sort(function(a,b){return(a.observed_at||'')<(b.observed_at||'')?-1:1}),box=document.getElementById('sp');
 if(!PR.length){box.innerHTML='<p>No snow profiles retrieved.</p>';return}
@@ -75,7 +155,7 @@ function mini(p){if(!p.temps.length)return'<p class="sub">No snow temperatures p
  o+='<polyline fill="none" points="'+p.temps.map(function(t){return X(t[1])+','+Yd(t[0])}).join(' ')+'" style="stroke:var(--link);stroke-width:2"/>';
  p.temps.forEach(function(t){o+='<circle cx="'+X(t[1])+'" cy="'+Yd(t[0])+'" r="3" style="fill:var(--link)"><title>'+t[0]+' cm: '+t[1].toFixed(1)+'\u00b0C</title></circle>'});
  return o+'</g></svg>'}
-var hz=function(v){return v?'<span class="b">\u25cf '+e(v.toUpperCase())+'</span>':'<span class="b x">NOT PUBLISHED</span>'};
+var hz=function(v){return v?'<span class="b h-'+e(v.toLowerCase().replace(/ /g,'-'))+'">\u25cf '+e(v.toUpperCase())+'</span>':'<span class="b x">NOT PUBLISHED</span>'};
 out+='<p class="sub">Cards show snow temperature by depth (shading is the measured snow depth, dashed line is 0\u00b0C) and the maximum temperature gradient exactly as SAIS publishes it. Missing values say so.</p><div class="grid">';
 P.forEach(function(p){
  if(p.na){out+='<div class="card" style="border-style:dashed"><strong>'+e(lab(p.at))+' '+e(tm(p.at))+'</strong><br><span class="b x">NOT RETRIEVED</span><p>This profile could not be read in the latest collection.</p><a href="'+e(p.url)+'">Open SAIS profile '+e(p.id)+'</a></div>';return}
@@ -91,7 +171,145 @@ if(S.live){var t=String(S.text||'').split('\n');if(t[0]===S.title)t.shift();
  b.innerHTML='<div class="note" role="status" style="border-left-width:10px"><strong>STICKY IS LIVE</strong> \u2013 SAIS home page notice, checked '+e(uk(S.checked_at))+' UK time'+(S.first_seen?', first seen by this dashboard '+e(uk(S.first_seen)):'')+'.<br><strong>'+e(S.title)+'</strong><div style="white-space:pre-line">'+e(t.join('\n'))+'</div><a href="'+e(S.source_url)+'">Open the SAIS home page</a></div>'}
 else{document.getElementById('meta').textContent+=' Sticky notice: none live when checked at '+uk(S.checked_at)+' UK time.'}
 })();
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'});
+var MAIN=[
+{g:'Satellite imagery',t:'Copernicus Browser',d:'Sentinel satellite imagery. Opens centred on Cairn Gorm, cloud cover limited to 30%.',u:'https://browser.dataspace.copernicus.eu/?zoom=11&lat=57.1169&lng=-3.6439&demSource3D=%22MAPZEN%22&cloudCoverage=30&dateMode=SINGLE&panel=layers'},
+{g:'Weather forecast',t:'Met Office: Cairn Gorm summit',d:'Met Office forecast for the Cairn Gorm summit location (the one SAIS links to). Opens on today\u2019s date.',u:'https://weather.metoffice.gov.uk/forecast/gfjkvjeuz#?date='+today},
+{g:'Observations',t:'Met Office Observation Viewer',d:'Met Office observation viewer.',u:'https://observation-viewer.metoffice.cloud/',n:'Sign-in required'},
+{g:'Mountain conditions',t:'Cairngorm Mountain: mountain report',d:'Cairngorm Mountain\u2019s mountain report.',u:'https://www.cairngormmountain.co.uk/mountain-report/'},
+{g:'Weather',t:'Met Office MAVIS',d:'Met Office MAVIS.',u:'https://mavis.metoffice.gov.uk/',n:'Sign-in required'},
+{g:'Snow data',t:'SIMBA data (sncrgme)',d:'Snow Ice Mass Balance Apparatus (SIMBA) data page for \u201csncrgme\u201d.',u:'https://simba.sams-enterprise.com/data/sncrgme',n:'Sign-in required'}];
+var SAIS=[
+{t:'Live weather stations',u:'https://www.sais.gov.uk/mountain-weather-stations/'},
+{t:'Avalanche map',u:'https://www.sais.gov.uk/avalanche_map/'},
+{t:'Snow profile search',u:'https://www.sais.gov.uk/snow-profiles/'},
+{t:'Forecast archive',u:'https://www.sais.gov.uk/forecast-archive/'},
+{t:'Met Office North Grampian mountain forecast',u:'https://www.metoffice.gov.uk/public/weather/mountain-forecasts/north-grampian'},
+{t:'About SIMBA (SAMS Enterprise)',u:'https://www.sams-enterprise.com/simba/'}];
+function tile(x,small){return'<a class="tile" href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+(x.g?'<span class="g">'+esc(x.g)+'</span>':'')+'<span class="t">'+esc(x.t)+'</span>'+(x.d?'<span class="d">'+esc(x.d)+'</span>':'')+(x.n?'<span class="chip">'+esc(x.n)+'</span>':'')+'<span class="go" aria-hidden="true">\u2197</span><span class="sr" style="position:absolute;left:-9999px"> (opens in a new tab)</span></a>'}
+var box=document.getElementById('links');
+box.innerHTML='<div class="tiles">'+MAIN.map(tile).join('')+'</div><span class="lbl" style="margin-top:16px">More information</span><div class="tiles small">'+SAIS.map(tile).join('')+'</div>';
+})();
+(function(){
+var COPILOT=((D.config||{}).copilot_url)||'https://m365.cloud.microsoft/chat',LONG={weekday:'long',day:'numeric',month:'long',year:'numeric'};
+var HAZ=/(?:the\s+)?avalanche\s+hazard\s+(?:will\s+be|is|remains?|was)\s+(?:very\s+high|high|considerable|moderate|low)\.?|(?:very\s+high|high|considerable|moderate|low)\s+avalanche\s+hazard\.?/gi;
+var HZCHK=/\b(very high|high|considerable|moderate|low)\b[^.\n]{0,25}\bhazard\b|\bhazard\b[^.\n]{0,25}\b(very high|high|considerable|moderate|low)\b/i;
+function strip(t){return t?String(t).replace(HAZ,'').replace(/\s{2,}/g,' ').replace(/\s+([.,;])/g,'$1').trim():''}
+function clip(t,n){t=strip(t);if(!n||t.length<=n)return t;var c=t.slice(0,n),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('; '));return i>n*0.5?c.slice(0,i+1):c.replace(/\s+\S*$/,'')+'\u2026'}
+function ukToday(){return new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'})}
+function add(iso,n){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function dow(iso){return new Date(iso+'T12:00:00Z').getUTCDay()}
+function defaults(today){var k=(dow(today)-4+7)%7;return{start:add(today,k===0?-7:-k),end:today}}
+// ---- prompt text (Goal, Context, Source, Expectations: the structure Microsoft recommends for Copilot prompts)
+var FULL=['Title: pithy, 2 to 6 words.','Summary text: maximum 500 characters including spaces. Aim for 300 to 400.','Plain British English, one paragraph, no bullet points or headings inside the summary.','Cover, in time order: the main weather influences and what they did to the snowpack, then how the snowpack is now (stability, how much snow, where it lies by aspect and altitude).','Do not state or imply any avalanche hazard level or category (Low, Moderate, Considerable, High, Very High). Do not give advice.','Do not invent anything. Leave out what the evidence does not cover.','Reports marked "forecast only" contain forecasts, not observations. Never describe a forecast as something that happened.','Do not say that no avalanches occurred. Mention avalanche activity only if the evidence reports it.','Add a brief outlook only if the latest forecast supports it and it fits the limit.','Do not copy sentences from previous summaries.'];
+var LEAN=['Title 2 to 6 words. Summary: one paragraph, maximum 500 characters including spaces (aim for 300 to 400), plain British English.','Time order: weather influences and their effect on the snowpack, then the current state and where snow lies (aspect, altitude).','No hazard level or category, no advice, no invented detail.','"Forecast only" reports are forecasts, not events.','Never say no avalanches occurred; mention avalanche activity only if reported.','Outlook only if the latest forecast supports it. Do not copy previous summaries.'];
+var STYLE='Short title. Then one paragraph: what the weather did early in the period, what happened next and its effect on the snowpack, then how things are now ("Currently ...") and where the snow lies. Past tense for what happened, present tense for the current state. Specific about aspect and altitude (for example "mainly on north-west to north-east aspects above 1000 metres"). Calm and factual.';
+var STYLE_LEAN='If no previous summaries are available: short title, then what happened early, what happened next, then "Currently ..." with aspect and altitude. Past tense for events, present for the current state. Calm, factual.';
+var FORMAT='TITLE: <title>\nSUMMARY: <text, maximum 500 characters>\nCHARACTERS: <number of characters in the summary text>\nCHECKS: up to 4 short bullets for the forecaster (statements resting on one source or on forecasts only; gaps in the evidence; anything to confirm against the SAIS avalanche map and recorded avalanche activity)\nSOURCES: the report and profile dates the summary draws on';
+var END='REMEMBER: no hazard level; summary maximum 500 characters (aim for 300 to 400); use only the evidence above.';
+function head(s,e2,lean){var bl=function(a){return a.map(function(x){return'- '+x}).join('\n')};
+ return 'GOAL\nWrite a draft of the weekly snowpack summary for the Northern Cairngorms, covering '+fdate(s,LONG)+' to '+fdate(e2,LONG)+'.\n\nCONTEXT\nI am a SAIS avalanche forecaster. The summary is published each Thursday and describes the general conditions since the previous Thursday. It never includes an avalanche hazard level. I will check and edit your draft before publication, so this is a draft and not an official SAIS publication.\n\nSOURCE\nUse only the evidence below. If previous weekly snowpack summaries are attached or available to you here, match their voice and structure. Otherwise use the style guide.\n\nEXPECTATIONS\n'+bl(lean?LEAN:FULL)+'\n\n'+(lean?'STYLE GUIDE\n'+STYLE_LEAN:'STYLE GUIDE (use if no previous summaries are available)\n'+STYLE)+'\n\nOUTPUT FORMAT (exactly)\n'+FORMAT}
+// ---- evidence
+function inWin(r,s,e2){var p=pub(r);return!!p&&p>=s&&p<=e2}
+function collect(s,e2){var H=(D.history||D.reports||[]).filter(function(r){return!r.not_retrieved&&inWin(r,s,e2)}).sort(function(a,b){return pub(a)<pub(b)?-1:1});
+ var have={},gaps=[],d=s,i=0;H.forEach(function(r){have[pub(r)]=1});while(d<=e2&&i<40){if(!have[d])gaps.push(fdate(d));d=add(d,1);i++}
+ var P=(D.profiles||[]).filter(function(p){var o=(p.observed_at||'').slice(0,10);return!p.not_retrieved&&o>=s&&o<=e2});return{H:H,gaps:gaps,P:P}}
+function pplain(r){var P=r.problems||[];return P.length?P.map(function(p){return p.name+(p.elevation_text?' ('+p.elevation_text+')':'')+(p.trend?', trend '+p.trend:'')+(p.trend_note?' - '+p.trend_note:'')+(p.aspects?', aspects '+p.aspects.join(' '):'')}).join('; '):'none listed'}
+function pshort(r){var P=r.problems||[];return P.length?P.map(function(p){return p.name+(p.trend?', '+p.trend:'')+(p.aspects?', '+p.aspects.join(' '):'')}).join('; '):'no problem listed'}
+function pline(p,temps){var t=temps?(p.snow_temps||[]).map(function(x){return x.depth_cm+' cm '+x.temp_c.toFixed(1)+'\u00b0C'}).join(', '):'';
+ return fdate(p.observed_at.slice(0,10))+' '+p.observed_at.slice(11,16)+': '+(p.location||'location not published')+(p.altitude_m!=null?', '+p.altitude_m+' m':'')+(p.aspect_deg!=null?', aspect '+p.aspect_deg+'\u00b0':'')+(p.snow_depth_cm!=null?'; snow depth '+p.snow_depth_cm+' cm':'')+(p.air_temp_c!=null?'; air '+p.air_temp_c.toFixed(1)+'\u00b0C':'')+(p.rain_at_900?'; rain at 900 m: '+p.rain_at_900:'')+(t?'; snow temperatures '+t:'')+(p.max_temp_gradient_c_per_10cm!=null?'; max temperature gradient '+p.max_temp_gradient_c_per_10cm.toFixed(1)+'\u00b0C/10 cm (as published)':'')}
+function trend(c,bd){var H=c.H,full=H.filter(function(r){return!r.pdf_only}).length,L=['TREND SUMMARY FOR THIS PERIOD (from the dashboard)'];
+ L.push('- Reports collected: '+H.length+' ('+full+' full, '+(H.length-full)+' forecast only). No report collected for: '+(c.gaps.length?c.gaps.join(', '):'none')+'.');
+ var names={},asp={};H.forEach(function(r){(r.problems||[]).forEach(function(p){(names[p.name]=names[p.name]||[]).push(p.trend||'no trend');(p.aspects||[]).forEach(function(a){asp[a]=(asp[a]||0)+1})})});
+ var nk=Object.keys(names);if(!nk.length&&H.length)L.push('- No avalanche problems were listed in these reports.');
+ nk.forEach(function(n){var m={};names[n].forEach(function(x){m[x]=(m[x]||0)+1});L.push('- '+n+' listed in '+names[n].length+' of '+H.length+' reports (trend: '+Object.keys(m).map(function(x){return x+' x'+m[x]}).join(', ')+').')});
+ var ak=Object.keys(asp).sort(function(a,b){return asp[b]-asp[a]});if(ak.length)L.push('- Aspects named in the problems (number of reports): '+ak.map(function(a){return a+' '+asp[a]}).join(', ')+'.');
+ if(H.length&&bd)L.push('- By day: '+H.map(function(r){return fdate(pub(r))+': '+pshort(r)}).join(' | '));
+ return L}
+var LV=[{obs:0,f:0,com:1,t:1,ff:1,ps:1,pw:1,np:99,fp:1,bd:1},{obs:450,f:320,com:0,t:1,ff:0,ps:1,pw:1,np:99,fp:1,bd:1},{obs:260,f:200,com:0,t:0,ff:0,ps:1,pw:1,np:99,fp:1,bd:1},{obs:200,f:150,com:0,t:0,ff:0,ps:0,pw:1,np:99,fp:1,bd:1},{obs:170,f:120,com:0,t:0,ff:0,ps:0,pw:0,np:3,fp:0,bd:0}];
+function evidence(s,e2,c,lvl){var C=LV[lvl],full=c.H.filter(function(r){return!r.pdf_only}).length,L=[];
+ L.push('PERIOD: '+fdate(s,LONG)+' to '+fdate(e2,LONG)+' (reports are dated by the day SAIS published them)');
+ L.push('REPORTS COLLECTED: '+c.H.length+' ('+full+' full, '+(c.H.length-full)+' forecast only)');
+ L.push('DAYS WITH NO REPORT COLLECTED: '+(c.gaps.length?c.gaps.join(', '):'none'));
+ L.push('AVALANCHE ACTIVITY: not collected by this dashboard. Mention avalanche activity only if a report below mentions it.','');
+ trend(c,C.bd).forEach(function(x){L.push(x)});
+ c.H.forEach(function(r){L.push('','--- REPORT PUBLISHED '+fdate(pub(r),LONG).toUpperCase()+' ('+(r.pdf_only?'FORECAST ONLY, from the official PDF':'full report')+') ---',(C.fp?'Forecast period: '+valid(r):'Problems: '+pshort(r)));if(C.fp)L.push('Avalanche problems listed: '+pplain(r));
+  var rows=[];
+  if(!r.pdf_only){rows=[['Observed weather',r.observed_weather,C.obs],['Observed snowpack',r.observed_stability,C.obs],['Mountain conditions',r.mountain_conditions,C.obs]];
+   if(C.ff)rows=rows.concat([['Forecast stability',r.forecast_stability,C.f],['Forecast weather',r.forecast_weather,C.f],['Forecaster comment',r.forecast_comments,C.f]])}
+  else{if(C.ps)rows.push(['Forecast stability',r.forecast_stability,C.f]);if(C.pw)rows.push(['Forecast weather',r.forecast_weather,C.f]);if(C.com)rows.push(['Forecaster comment',r.forecast_comments,C.f])}
+  rows.forEach(function(x){var v=clip(x[1],x[2]);if(v)L.push(x[0]+': '+v)})});
+ L.push('','SNOW PROFILES IN THE PERIOD: '+(c.P.length?c.P.length+(c.P.length>C.np?' (latest '+C.np+' shown)':''):'none retrieved'));c.P.slice(-C.np).forEach(function(p){L.push(pline(p,C.t))});
+ return L.join('\n')}
+function compose(s,e2,lim){var c=collect(s,e2),lvl,out;for(lvl=0;lvl<LV.length;lvl++){out=head(s,e2,lim<6000||lvl>=2)+'\n\nEVIDENCE'+(lvl?' (shortened to fit the prompt length)':'')+'\n'+evidence(s,e2,c,lvl)+'\n\n'+END;if(out.length<=lim)break}
+ if(lvl>=LV.length)lvl=LV.length-1;return{text:out,level:lvl,over:out.length>lim,chars:out.length}}
+function prompt(s,e2){return compose(s,e2,8000).text}
+// ---- draft checker (deterministic: counts characters and looks for hazard wording)
+function check(txt){var t=String(txt||'').replace(/\r/g,'').trim();if(!t)return null;var lines=t.split('\n').map(function(x){return x.trim()}).filter(Boolean),title='',body=t,m=t.match(/^\s*TITLE:\s*(.+)\n+\s*SUMMARY:\s*([\s\S]*?)(?:\n\s*(?:CHARACTERS|CHECKS|SOURCES):|$)/i);
+ if(m){title=m[1].trim();body=m[2].trim()}else if(lines.length>1&&lines[0].length<=70){title=lines[0];body=lines.slice(1).join(' ')}
+ body=body.replace(/\s+/g,' ').trim();var n=body.length,tw=title?title.split(/\s+/).length:0;
+ return{title:title,body:body,n:n,tw:tw,status:n>500?'over':(n>=300&&n<=400?'target':(n>400?'long':'short')),hazard:HZCHK.test(body)||HZCHK.test(title),noav:/\bno (?:recorded |observed )?avalanch|\bnot? avalanche activity\b/i.test(body)}}
+function $(id){return document.getElementById(id)}
+function on(id,ev,fn){var el=$(id);if(el&&el.addEventListener)el.addEventListener(ev,fn)}
+function say(m){var el=$('sm_msg');if(el)el.textContent=m}
+function cur(){var s=$('sm_s'),e2=$('sm_e'),l=$('sm_lim'),df=defaults(ukToday());return{s:(s&&s.value)||df.start,e:(e2&&e2.value)||df.end,lim:parseInt(l&&l.value,10)||8000}}
+function num(n){return n.toLocaleString('en-GB')}
+function copy(text,msg){function ok(){say(msg)}function fb(){var ta=$('sm_txt');ta.hidden=false;ta.value=text;ta.select();try{document.execCommand('copy');ok()}catch(x){say('Select the text in the box and copy it manually.')}}
+ if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,fb);else fb()}
+function refresh(){var c=cur();if(c.s>c.e){say('The start date is after the end date.');return}var k=collect(c.s,c.e),r=compose(c.s,c.e,c.lim),st=$('sm_st');
+ if(st)st.innerHTML='<strong>'+k.H.length+'</strong> report'+(k.H.length===1?'':'s')+' collected ('+k.H.filter(function(x){return x.pdf_only}).length+' forecast only), <strong>'+k.P.length+'</strong> snow profile'+(k.P.length===1?'':'s')+(k.gaps.length?'. <span style="color:var(--warn)">No report collected for: '+e(k.gaps.join(', '))+'.</span>':'. No gaps.')+'<br>Prompt length: <strong>'+num(r.chars)+'</strong> of '+num(c.lim)+' characters'+(r.level?' (evidence shortened, level '+r.level+')':'')+(r.over?'. <span style="color:#ff8a8a">Still too long for this limit: shorten the dates or use Download as file.</span>':'.');
+ var ta=$('sm_txt');if(ta)ta.value=r.text;say('')}
+function showCheck(){var d=$('sm_draft'),o=$('sm_chk');if(!o)return;var r=check(d&&d.value);if(!r){o.innerHTML='<span class="mut">Paste Copilot\u2019s title and summary here to check them.</span>';return}
+ var cl=r.status==='over'?'bad':(r.status==='target'?'ok':'warn'),msg=r.status==='over'?'Too long: remove '+(r.n-500)+' characters.':(r.status==='target'?'On target (300 to 400).':(r.status==='long'?'Within the 500 limit; above the 300 to 400 target.':'Below the 300 to 400 target.'));
+ o.innerHTML='<div class="'+cl+'"><strong>'+r.n+' characters</strong> in the summary text (limit 500, aim 300 to 400). '+msg+'</div>'+(r.title?'<div class="'+(r.tw>6||r.tw<2?'warn':'ok')+'">Title: '+r.tw+' word'+(r.tw===1?'':'s')+' (aim for 2 to 6).</div>':'<div class="warn">No separate title found. Put the title on the first line.</div>')+(r.hazard?'<div class="bad">Hazard wording found. The weekly summary must not state a hazard level: remove it.</div>':'<div class="ok">No hazard wording found.</div>')+(r.noav?'<div class="bad">States that no avalanches occurred. Remove it unless a report says so.</div>':'')+'<div class="mut sm">This check counts characters and looks for hazard wording only. A forecaster still needs to check the content against the reports.</div>'}
+var box=$('summary'),df=defaults(ukToday());
+box.innerHTML='<p class="sub">Builds a ready-to-paste prompt for <strong>Microsoft 365 Copilot</strong> from the reports and profiles collected for the period, including the trend summary. The draft must be <strong>checked and edited by a forecaster</strong> before it is published: it is not an official SAIS publication. Nothing is sent from this page.</p>'
++'<div class="ctl"><label>From<input type="date" id="sm_s" value="'+df.start+'"></label><label>To<input type="date" id="sm_e" value="'+df.end+'"></label><label>Copilot prompt limit<select id="sm_lim"><option value="4000">4,000 characters</option><option value="8000" selected>8,000 characters</option><option value="16000">16,000 characters</option></select></label></div><p id="sm_st"></p>'
++'<div class="btns"><button class="btn" id="sm_copy" type="button">Copy Prompt</button><a class="btn alt" href="'+e(COPILOT)+'" target="_blank" rel="noopener noreferrer">Open Copilot \u2197</a><button class="btn alt" id="sm_dl" type="button">Download as file</button><button class="btn alt" id="sm_show" type="button">Show prompt</button></div>'
++'<div class="mut sm" id="sm_msg" role="status" aria-live="polite"></div><textarea id="sm_txt" readonly hidden rows="18" aria-label="Prompt to copy into Copilot"></textarea>'
++'<details><summary>Using your previous summaries in Copilot, and prompt limits</summary><ul><li>If your library of previous weekly summaries is stored where Copilot can use it (for example a file you attach, or a Copilot notebook), attach or select it before you paste the prompt. The prompt tells Copilot to match their style, and to use the built-in style guide if there is nothing to match.</li><li>Copilot\u2019s prompt length limit has varied between apps, licences and dates (reports from 2,000 to 18,000 characters). Choose the limit that applies to you above: the evidence is shortened automatically to fit. If it still does not fit, use <em>Download as file</em>, attach the file in Copilot and send: \u201cFollow the instructions in the attached file.\u201d</li><li>Use your organisation\u2019s Microsoft 365 Copilot (the address starts m365.cloud.microsoft), not the personal Copilot, so that your organisation\u2019s data protection applies.</li><li>Hazard categories are deliberately left out of the prompt so they cannot appear in the summary.</li></ul></details>'
++'<h3 style="margin:18px 0 4px;color:var(--ink);font-size:1rem">Check your draft before publishing</h3><textarea id="sm_draft" rows="6" aria-label="Paste the draft title and summary to check" placeholder="Paste Copilot\u2019s title and summary here"></textarea><div class="chk" id="sm_chk" role="status" aria-live="polite"></div>';
+on('sm_s','change',refresh);on('sm_e','change',refresh);on('sm_lim','change',refresh);on('sm_draft','input',showCheck);
+on('sm_copy','click',function(){var c=cur(),r=compose(c.s,c.e,c.lim);copy(r.text,'Prompt copied ('+num(r.chars)+' characters). Open Copilot and paste it into the chat box.'+(r.over?' It is over your limit: use Download as file instead.':''))});
+on('sm_dl','click',function(){var c=cur(),r=compose(c.s,c.e,16000);if(typeof Blob==='undefined'){say('Download is not available here.');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.text],{type:'text/plain'}));a.download='weekly-snowpack-prompt-'+c.e+'.txt';document.body.appendChild(a);a.click();a.remove();say('Downloaded. In Copilot, attach the file and send: Follow the instructions in the attached file.')});
+on('sm_show','click',function(){var ta=$('sm_txt');ta.hidden=!ta.hidden;if(!ta.hidden){var c=cur();ta.value=compose(c.s,c.e,c.lim).text}});
+refresh();showCheck();
+if(typeof __test!=='undefined'){__test.prompt=prompt;__test.compose=compose;__test.defaults=defaults;__test.check=check;__test.strip=strip}
+})();
+(function(){
+function uk(t){return t?new Date(t).toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'\u2013'}
+function src(r){return r.not_retrieved?'Not retrieved':r.pdf_only?'Official PDF (forecast part only)':r.manual_upload?'Saved page (added manually)':'Latest report page (full report)'}
+var R=D.reports.slice().sort(function(a,b){return(pub(a)||'')<(pub(b)||'')?1:-1}),h='<table><tr><th>Published</th><th>Report</th><th>Source</th><th>Retrieved (UK time)</th><th>Notes</th></tr>';
+R.forEach(function(r){var n=[];if(r.stale)n.push('stale copy');(r.warnings||[]).forEach(function(w){n.push(w)});if(r.not_retrieved)n.push('not collected yet');
+ h+='<tr><td>'+e(fdate(pub(r)))+'</td><td><a href="'+e(r.source_url)+'">'+e(r.report_id)+'</a>'+((r.pdf_urls||[]).length?' \u00b7 <a href="'+e(r.pdf_urls[0])+'">PDF</a>':'')+'</td><td>'+e(src(r))+'</td><td>'+e(r.not_retrieved?'\u2013':uk(r.retrieved_at))+'</td><td>'+(n.length?e(n.join('; ')):'None')+'</td></tr>'});
+h+='</table>';
+var PF=D.profiles||[],ok=PF.filter(function(p){return!p.not_retrieved}).length,st=PF.filter(function(p){return p.stale}).length;
+h+='<ul class="facts"><li><strong>Last collection:</strong> '+e(uk(D.generated_at))+' UK time.</li>'
+ +'<li><strong>Snow profiles:</strong> '+ok+' of '+PF.length+' retrieved'+(st?', '+st+' stale':'')+'.</li>'
+ +'<li><strong>Collection problems:</strong> '+(D.failures.length?D.failures.map(function(f){return e(f.source||(f.profile_id?'profile '+f.profile_id:'report '+f.report_id))+': '+e(f.error)}).join('; '):'none in the last collection')+'.</li>'
+ +'<li><strong>Sticky notice check:</strong> '+(D.sticky?(D.sticky.ok?(D.sticky.live?'a notice is live':'no notice live')+', checked '+e(uk(D.sticky.checked_at))+' UK time':'last check failed ('+e(D.sticky.error||'error')+')'):'no check recorded')+'.</li>'
+ +'<li>Observed weather and snowpack come only from full reports. Forecast-only PDFs cover the forecast part. Avalanche activity records are not collected here: check the SAIS avalanche map.</li>'
++'</ul>';
+document.getElementById('dq').innerHTML=h;
+})();
 </script></body></html>'''
+
+
+DEFAULT_COPILOT = "https://m365.cloud.microsoft/chat"   # Microsoft 365 Copilot Chat (work account, enterprise data protection)
+
+
+def _copilot_url(url):
+    """Only Microsoft 365 hosts are accepted, so the button can never point at the personal (unprotected) Copilot."""
+    from urllib.parse import urlparse
+    try:
+        u = urlparse(url or "")
+    except ValueError:
+        return DEFAULT_COPILOT
+    host = (u.hostname or "").lower()
+    ok = u.scheme == "https" and any(host == h or host.endswith("." + h) for h in ("cloud.microsoft", "microsoft365.com", "office.com"))
+    return url if ok else DEFAULT_COPILOT
 
 
 def build(data_path="data/reports.json", out="site/index.html", sticky_path="data/sticky.json"):
@@ -99,6 +317,7 @@ def build(data_path="data/reports.json", out="site/index.html", sticky_path="dat
     data = json.loads(dp.read_text()) if dp.exists() else {"generated_at": "1970-01-01T00:00:00+00:00", "reports": [], "profiles": [], "failures": [{"source": "no data yet", "error": "no report collection has run yet"}]}
     sp = pathlib.Path(sticky_path)
     data["sticky"] = json.loads(sp.read_text()) if sp.exists() else None
+    data["config"] = {"copilot_url": _copilot_url(os.environ.get("COPILOT_URL"))}
     blob = json.dumps(data).replace("</", "<\\/")
     p = pathlib.Path(out)
     p.parent.mkdir(parents=True, exist_ok=True)

@@ -59,3 +59,16 @@ def test_synthetic_higher_category_recognised():
 def test_synthetic_structure_change_raises():
     with pytest.raises(ParseError):
         parse_report("<html><body><h1>Something else</h1></body></html>")
+
+
+def test_aspects_read_from_compass_wedges_real_16_dec():
+    assert parse_report(real)["problems"][0]["aspects"] == ["N", "NE", "E", "NW"]      # blue: NW, N, NE, E
+
+def test_synthetic_aspects_follow_the_fills():
+    flipped = real.replace('style="fill: #0670b8;" d="M0 0Z"/><path class="cls-3" d="M0 0Z"/></g><g><path style="fill: #d6d6d6;" d="M0 0Z"/>', 'style="fill: #d6d6d6;" d="M0 0Z"/><path class="cls-3" d="M0 0Z"/></g><g><path style="fill: #0670b8;" d="M0 0Z"/>', 1)
+    assert parse_report(flipped)["problems"][0]["aspects"] == ["N", "NE", "E", "W"]   # NW off, W on
+
+def test_synthetic_missing_wedge_gives_none_and_warning():
+    broken = real.replace('<g><path style="fill: #d6d6d6;" d="M0 0Z"/><path class="cls-3" d="M0 0Z"/></g>', '', 1)
+    r = parse_report(broken)
+    assert r["problems"][0]["aspects"] is None and any("compass not read" in w for w in r["warnings"])

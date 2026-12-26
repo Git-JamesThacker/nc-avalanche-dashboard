@@ -5,6 +5,7 @@ import json, pathlib, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from sais_parser import parse_report
 from sais_profile import parse_profile
+from sais_pdf import parse_report_pdf
 
 UA = "NCAvalancheDashboard/0.1 (internal forecaster support tool)"
 RSS = "https://www.sais.gov.uk/feed/rss/?area=2"
@@ -18,15 +19,22 @@ class FetchError(Exception):
     """HTTP failure with enough detail (status, server headers, start of body) to diagnose a block."""
 
 
-def http_get(url):
+def _fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            return r.read().decode("utf-8", "replace")
+            return r.read()
     except urllib.error.HTTPError as e:
         hdrs = {k: e.headers.get(k) for k in ("server", "cf-ray", "cf-mitigated", "retry-after") if e.headers.get(k)}
         body = " ".join(e.read(400).decode("utf-8", "replace").split())[:160]
         raise FetchError(f"HTTP {e.code} {e.reason}; headers={hdrs}; body starts: {body!r}") from e
+
+
+def http_get(url):
+    return _fetch(url).decode("utf-8", "replace")
+
+
+http_get_bytes = _fetch
 
 
 def feed_items(xml, n):
@@ -40,10 +48,10 @@ def feed_items(xml, n):
 
 
 def _day(r):
-    return r.get("observations_date") or r.get("feed_date") or ""
+    return r.get("observations_date") or r.get("feed_date") or (r.get("forecast_valid_from") or "")[:10]
 
 
-def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_dir="data/saved"):
+def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_dir="data/saved", get_bytes=http_get_bytes, keep=8):
     """SAIS serves only the LATEST report page to automated clients (individual ?report_id= pages get a Cloudflare bot
     challenge, which this tool does not try to get round). So: read the latest report each run and keep every report
     already collected, so the five-day history builds up. Days not collected show as NOT RETRIEVED with links."""
@@ -54,7 +62,7 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
     now = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     failures = []
     try:
-        items = feed_items(get(RSS), n)
+        items = feed_items(get(RSS), max(n, keep))
         if not items:
             raise ValueError("RSS contained no report items (format change?)")
     except Exception as e:
@@ -79,8 +87,23 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
                 stored[rid] = r
         except Exception as e:
             failures.append({"source": f"saved file {f.name}", "error": f"{type(e).__name__}: {e}"})
-    reports = list(stored.values())
+    # Earlier days: the official report PDF IS served to automated clients. It holds the forecast part only.
     for it in items:
+        rid = it["id"]
+        if rid in stored:
+            continue
+        time.sleep(pause)
+        try:
+            r = parse_report_pdf(get_bytes(PDF.format(rid)), source_url=BASE.format(rid), retrieved_at=now)
+            r.update(report_id=rid, feed_date=it["feed_date"], pdf_urls=[PDF.format(rid)])
+            if r["forecast_valid_from"] and it["feed_date"] and r["forecast_valid_from"][:10] != it["feed_date"]:
+                r["warnings"].append(f"PDF forecast period starts {r['forecast_valid_from'][:10]} but the feed date is {it['feed_date']}")
+            stored[rid] = r
+        except Exception as e:
+            failures.append({"source": f"report PDF {rid}", "error": f"{type(e).__name__}: {e}"})
+    reports = list(stored.values())
+    history = sorted(stored.values(), key=_day, reverse=True)[:14]      # every retrieved report kept, for the weekly summary
+    for it in items[:n]:
         if it["id"] not in stored:
             reports.append({"report_id": it["id"], "feed_date": it["feed_date"], "not_retrieved": True, "problems": [], "warnings": [],
                             "source_url": BASE.format(it["id"]), "pdf_urls": [PDF.format(it["id"])]})
@@ -104,7 +127,7 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
             profiles.append(dict(prev_p[it["profile_id"]], stale=True) if it["profile_id"] in prev_p else
                             {"profile_id": it["profile_id"], "source_url": it["url"], "observed_at": it.get("observed_at"), "not_retrieved": True})
     profiles.sort(key=lambda p: p.get("observed_at") or "", reverse=True)
-    data = {"generated_at": now, "source": "SAIS RSS, latest report page, snow profile pages", "reports": reports, "profiles": profiles, "failures": failures}
+    data = {"generated_at": now, "source": "SAIS RSS, latest report page, report PDFs, snow profile pages", "reports": reports, "history": history, "profiles": profiles, "failures": failures}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1))
     return data

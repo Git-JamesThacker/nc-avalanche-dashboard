@@ -4,6 +4,7 @@ import fetch_reports as fr, build_site
 FIX = pathlib.Path(__file__).parent / "fixtures"
 RSS = (FIX / "rss_trimmed.xml").read_text()
 PROF = (FIX / "profile_21182_trimmed.html").read_text()
+PDFBYTES = (FIX / "report_sample_18dec.pdf").read_bytes()    # REAL report PDF (period 18-19 Dec); reused for every id in these mocked tests
 PAGE = (FIX / "report_13561_trimmed.html").read_text()    # trimmed REAL markup, report 13561 (16 Dec)
 # SYNTHETIC "next day" report and feed: same markup, edited ids/dates
 PAGE2 = PAGE.replace("13561", "13563").replace("Observations - 16/12/2026", "Observations - 17/12/2026")
@@ -18,16 +19,34 @@ def site(latest=PAGE, rss=RSS, bad=()):
         return latest
     return get
 
-def run(tmp, get, now="T1", **kw):
-    return fr.run(out=tmp / "r.json", pause=0, get=get, now=now, saved_dir=tmp / "saved", **kw)
+def pdf_ok(url):
+    assert "_pdf/" in url
+    return PDFBYTES
 
-def test_latest_report_read_others_listed_as_not_retrieved(tmp_path):
+def pdf_down(url):
+    raise OSError("pdf down")
+
+def run(tmp, get, now="T1", get_bytes=pdf_ok, **kw):
+    return fr.run(out=tmp / "r.json", pause=0, get=get, now=now, saved_dir=tmp / "saved", get_bytes=get_bytes, **kw)
+
+def test_latest_report_full_and_earlier_days_from_pdf(tmp_path):
     d = run(tmp_path, site())
     assert [r["report_id"] for r in d["reports"]] == [13561, 13559, 13557, 13555, 13553]
-    assert d["reports"][0]["forecast_hazard"] == "Low" and not d["reports"][0].get("not_retrieved")
+    full = d["reports"][0]
+    assert full["forecast_hazard"] == "Low" and full["observed_hazard"] == "Low" and not full.get("pdf_only")
+    p = d["reports"][1]
+    assert p["pdf_only"] and p["observed_hazard"] is None and p["pdf_urls"] == ["https://www.sais.gov.uk/_pdf/13559/"] and p["forecast_hazard"] == "Low"
+    assert d["failures"] == []
+
+def test_pdf_failure_leaves_visible_placeholder_and_failure(tmp_path):
+    d = run(tmp_path, site(), get_bytes=pdf_down)
     ph = d["reports"][1]
     assert ph["not_retrieved"] and ph["source_url"].endswith("report_id=13559") and ph["pdf_urls"] == ["https://www.sais.gov.uk/_pdf/13559/"]
-    assert d["failures"] == []
+    assert any(f["source"] == "report PDF 13559" for f in d["failures"])
+
+def test_pdf_period_mismatch_with_feed_date_is_warned(tmp_path):
+    d = run(tmp_path, site())
+    assert any("feed date" in w for w in d["reports"][1]["warnings"])     # sample PDF starts 18 Dec, feed says 15 Dec
 
 def test_history_accumulates_across_runs(tmp_path):
     run(tmp_path, site(), now="T1")
@@ -81,7 +100,7 @@ def test_failed_profile_placeholder_then_stale(tmp_path):
 
 def test_site_escapes_script_end_and_shows_placeholders(tmp_path):
     out = tmp_path / "r.json"
-    d = fr.run(out=out, pause=0, get=site(), now="T1", saved_dir=tmp_path / "s")
+    d = fr.run(out=out, pause=0, get=site(), now="T1", saved_dir=tmp_path / "s", get_bytes=pdf_down)
     d["reports"][0]["forecast_comments"] = "</script><b>x</b>"
     out.write_text(json.dumps(d))
     build_site.build(out, tmp_path / "i.html", tmp_path / "none.json")
@@ -89,7 +108,7 @@ def test_site_escapes_script_end_and_shows_placeholders(tmp_path):
     assert "</script><b>" not in html and "Low" in html and "not_retrieved" in html and "NOT RETRIEVED" in html
 
 def test_site_embeds_sticky_state(tmp_path):
-    fr.run(out=tmp_path / "r.json", pause=0, get=site(), now="T1", saved_dir=tmp_path / "s")
+    fr.run(out=tmp_path / "r.json", pause=0, get=site(), now="T1", saved_dir=tmp_path / "s", get_bytes=pdf_ok)
     (tmp_path / "s.json").write_text(json.dumps({"ok": True, "live": True, "checked_at": "2026-12-18T12:00:00+00:00", "title": "T", "text": "T\nBody", "source_url": "https://www.sais.gov.uk/"}))
     build_site.build(tmp_path / "r.json", tmp_path / "i.html", tmp_path / "s.json")
     assert "STICKY IS LIVE" in (tmp_path / "i.html").read_text()
@@ -107,3 +126,19 @@ def test_http_403_error_carries_diagnostics(monkeypatch):
     with pytest.raises(fr.FetchError) as e:
         fr.http_get("https://example.invalid/x")
     assert "HTTP 403" in str(e.value) and "challenge" in str(e.value)
+
+
+def test_history_keeps_all_retrieved_reports_beyond_the_five_shown(tmp_path):
+    d = run(tmp_path, site())
+    assert len(d["reports"]) == 5 and [r["report_id"] for r in d["history"]] == [13561, 13559, 13557, 13555, 13553, 13551]
+    assert all(not r.get("not_retrieved") for r in d["history"])
+
+def test_copilot_link_must_be_a_microsoft_365_address(tmp_path, monkeypatch):
+    run(tmp_path, site())
+    for bad in ("https://evil.example/x", "https://copilot.microsoft.com/", "http://m365.cloud.microsoft/chat", "https://m365.cloud.microsoft.evil.com/", "javascript:alert(1)"):
+        monkeypatch.setenv("COPILOT_URL", bad)
+        build_site.build(tmp_path / "r.json", tmp_path / "i.html", tmp_path / "none.json")
+        assert '"copilot_url": "https://m365.cloud.microsoft/chat"' in (tmp_path / "i.html").read_text(), bad
+    monkeypatch.setenv("COPILOT_URL", "https://m365.cloud.microsoft/chat/?x=1")
+    build_site.build(tmp_path / "r.json", tmp_path / "i.html", tmp_path / "none.json")
+    assert '"copilot_url": "https://m365.cloud.microsoft/chat/?x=1"' in (tmp_path / "i.html").read_text()
