@@ -49,16 +49,18 @@ textarea#sm_txt{width:100%;margin-top:10px;background:#0b1110;color:var(--body);
 textarea#sm_draft{width:100%;margin-top:6px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}.ctl select{margin-left:8px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color-scheme:dark}
 table{border-collapse:collapse;width:100%;min-width:640px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:.9rem}th{background:#0d1214;color:var(--ink)}
 .foot{max-width:1180px;margin:0 auto;padding:18px 18px 40px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem;text-align:center}
+.sticky-live{background:#38bdf8;color:#031018;border-radius:14px;padding:14px 18px;margin:14px 0;line-height:1.5;box-shadow:0 0 0 3px rgba(56,189,248,.3),0 12px 30px rgba(0,0,0,.45)}
+.sticky-live .tag{display:inline-block;background:#031018;color:#7dd3fc;font-weight:800;letter-spacing:.1em;padding:3px 12px;border-radius:999px;margin-right:10px}.sticky-live .when{font-size:.88rem}.sticky-live .st{margin-top:8px;font-size:1.05rem}
+.sticky-live a,.sticky-live a:hover{color:#031018;font-weight:700;text-decoration:underline}
 </style></head><body><main>
 <header class="top"><div><div class="eyebrow">Scottish Avalanche Information Service \u00b7 Northern Cairngorms</div><h1>Avalanche Reports Dashboard</h1><p class="sub" id="meta"></p></div><div class="stamp" id="stamp"></div></header>
 <div id="sticky"></div><div id="alerts"></div>
-<p class="note"><strong>Decision support only.</strong> Official SAIS information, shown as published and dated by the day each report was published. This page never assigns a hazard category: where a value is missing it says so, and a missing mention of avalanche activity is not evidence that none occurred.</p>
-<section><h2>Trend at a glance</h2><div class="scroll" id="trend"></div><ul class="facts" id="facts"></ul></section>
-<section><h2>Weekly snowpack summary: draft with Copilot</h2><div id="summary"></div></section>
 <section><h2>Timeline</h2><p class="sub">Reports are dated by the day SAIS published them; each shows the forecast for the next period. Each rose shows the aspects of an avalanche problem (green wedges, N at the top), read from the SAIS compass graphic.</p><div class="grid" id="cards"></div></section>
+<p class="note"><strong>Decision support only.</strong> Official SAIS information, shown as published and dated by the day each report was published. This page never assigns a hazard category: where a value is missing it says so, and a missing mention of avalanche activity is not evidence that none occurred.</p>
 <section><h2>Daily detail</h2><div id="detail"></div></section>
 <section><h2>Snow profiles</h2><div id="sp"></div></section>
 <section><h2>Forecaster links</h2><div id="links"></div></section>
+<section><h2>Weekly snowpack summary: draft with Copilot</h2><div id="summary"></div></section>
 <section><h2>Source and data quality</h2><div class="scroll" id="dq"></div></section>
 </main>
 <footer class="foot">&copy; 2026 Scottish Avalanche Information Service / James Thacker. Internal Use Only.</footer>
@@ -87,27 +89,6 @@ function rose(a,sz){var c=sz/2,r=c-12,ord=['N','NE','E','SE','S','SW','W','NW'],
 function prob(r){var P=r.problems||[];if(!P.length)return'<div class="none">None listed</div>';
  return'<div class="roses">'+P.map(function(p){var a=p.aspects;return'<div class="rose">'+rose(a,100)+'<strong>'+e(p.name)+'</strong><div class="asp">'+(a?(a.length?e(a.join(' ')):'no aspects'):'aspects not read')+'</div><div class="mut sm">'+e([p.elevation_text,p.trend].filter(Boolean).join(' \u00b7 '))+'</div><div class="mut sm">'+(a?'SAIS graphic':'see original report')+'</div></div>'}).join('')+'</div>'}
 function pdet(r){var P=r.problems||[];return P.length?P.map(function(p){return'<strong>'+e(p.name)+'</strong>'+(p.elevation_text?' \u00b7 '+e(p.elevation_text):'')+(p.trend?' \u00b7 trend '+e(p.trend):'')+(p.trend_note?': '+e(p.trend_note):'')+(p.aspects?'<br>Aspects: '+e(p.aspects.join(' ')):'')+(p.likely_locations&&p.likely_locations.length?'<br>Likely locations: '+e(p.likely_locations.join(', ')):'')}).join('<br><br>'):'None listed'}
-// ---- trend at a glance
-var OK=R.filter(function(r){return!r.not_retrieved});
-function row(l,cells){return'<div class="h">'+l+'</div>'+cells.map(function(c){return'<div class="c">'+c+'</div>'}).join('')}
-var g='<div class="strip" style="grid-template-columns:116px repeat('+R.length+',minmax(104px,1fr))">';
-g+=row('Published',R.map(function(r){return'<strong>'+e(fdate(pub(r)))+'</strong>'}));
-g+=row('Observed hazard',R.map(function(r){return r.not_retrieved?'<span class="b x">NO DATA</span>':badge(r.observed_hazard,r.pdf_only)}));
-g+=row('Forecast hazard',R.map(function(r){return r.not_retrieved?'<span class="b x">NO DATA</span>':badge(r.forecast_hazard)}));
-g+=row('Problems',R.map(function(r){if(r.not_retrieved)return'\u2013';var P=r.problems||[];return P.length?P.map(function(p){return e(p.name)+(p.trend?'<div class="mut sm">'+e(p.trend)+'</div>':'')}).join(''):'<span class="mut">None listed</span>'}));
-g+=row('Aspects',R.map(function(r){var P=(r.problems||[]).filter(function(p){return p.aspects});return P.length?P.map(function(p){return'<span class="asp">'+e(p.aspects.join(' '))+'</span>'}).join('<br>'):'\u2013'}));
-document.getElementById('trend').innerHTML=g+'</div>';
-function cnt(a){var m={};a.forEach(function(x){m[x]=(m[x]||0)+1});return m}
-function describe(m,n,w){var k=Object.keys(m);return k.length===1?w+' was <strong>'+e(k[0])+'</strong> in '+(n===1?'the 1 report':'all '+n+' reports')+'.':w+': '+k.map(function(x){return e(x)+' in '+m[x]}).join(', ')+'.'}
-var facts=[];
-if(OK.length){facts.push(describe(cnt(OK.map(function(r){return r.forecast_hazard||'not published'})),OK.length,'Forecast hazard'));
- var wo=OK.filter(function(r){return r.observed_hazard});
- facts.push(wo.length?describe(cnt(wo.map(function(r){return r.observed_hazard})),wo.length,'Observed hazard')+(wo.length<OK.length?' '+(OK.length-wo.length)+' report'+(OK.length-wo.length>1?'s do':' does')+' not include it (forecast-only PDF).':''):'No observed hazard is available in the retrieved reports.');
- var names={};OK.forEach(function(r){(r.problems||[]).forEach(function(p){(names[p.name]=names[p.name]||[]).push(p.trend||'no trend')})});
- var nk=Object.keys(names);if(!nk.length)facts.push('No avalanche problems were listed in the retrieved reports.');
- nk.forEach(function(n){var c=cnt(names[n]);facts.push('<strong>'+e(n)+'</strong> was listed in '+names[n].length+' of '+OK.length+' reports (trend: '+Object.keys(c).map(function(t){return e(t)+' \u00d7'+c[t]}).join(', ')+').')})}
-if(R.length>OK.length)facts.push((R.length-OK.length)+' report'+(R.length-OK.length>1?'s':'')+' not yet collected.');
-document.getElementById('facts').innerHTML=facts.map(function(f){return'<li>'+f+'</li>'}).join('');
 // ---- timeline cards
 var cards='';
 R.forEach(function(r){var dd=fdate(pub(r));
@@ -168,7 +149,7 @@ if(!S){b.innerHTML='<div class="note"><strong>Sticky notice status unknown:</str
 var age=(Date.now()-new Date(S.checked_at))/36e5;
 if(!S.ok||age>5){b.innerHTML='<div class="note"><strong>Sticky notice status unknown:</strong> '+(S.ok?'the last check ('+e(uk(S.checked_at))+' UK time) is more than 5 hours old.':'the last check failed ('+e(S.error||'error')+').')+(S.last_success_at?' Last successful check: '+e(uk(S.last_success_at))+'.':'')+' See the <a href="https://www.sais.gov.uk/">SAIS home page</a>.</div>';return}
 if(S.live){var t=String(S.text||'').split('\n');if(t[0]===S.title)t.shift();
- b.innerHTML='<div class="note" role="status" style="border-left-width:10px"><strong>STICKY IS LIVE</strong> \u2013 SAIS home page notice, checked '+e(uk(S.checked_at))+' UK time'+(S.first_seen?', first seen by this dashboard '+e(uk(S.first_seen)):'')+'.<br><strong>'+e(S.title)+'</strong><div style="white-space:pre-line">'+e(t.join('\n'))+'</div><a href="'+e(S.source_url)+'">Open the SAIS home page</a></div>'}
+ b.innerHTML='<div class="sticky-live" role="status"><span class="tag">STICKY IS LIVE</span><span class="when">SAIS home page notice, checked '+e(uk(S.checked_at))+' UK time'+(S.first_seen?', first seen by this dashboard '+e(uk(S.first_seen)):'')+'</span><div class="st"><strong>'+e(S.title)+'</strong></div><div style="white-space:pre-line">'+e(t.join('\n'))+'</div><a href="'+e(S.source_url)+'">Open the SAIS home page</a></div>'}
 else{document.getElementById('meta').textContent+=' Sticky notice: none live when checked at '+uk(S.checked_at)+' UK time.'}
 })();
 (function(){
