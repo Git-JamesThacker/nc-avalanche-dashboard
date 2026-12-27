@@ -38,28 +38,38 @@ def _rows(words, tol=3):
     return [sorted(ws, key=lambda w: w["x0"]) for _, ws in rows]
 
 
-BLUE, GREY = (0.024, 0.439, 0.722), (0.839, 0.839, 0.839)
 BEAR = [315, 270, 225, 180, 135, 90, 45, 0]     # NW W SW S SE E NE N
 
 
-def _isfill(c, t):
-    col = c.get("non_stroking_color")
-    return bool(col) and len(col) == 3 and all(abs(a - b) < 0.01 for a, b in zip(col, t))
-
-
-def _rose(page, x_lo, x_hi, y_lo, y_hi):
-    """The compass is 8 filled wedges drawn in a fixed order, then (checked by geometry) each must sit in its own direction."""
-    fills = [c for c in page.curves if (_isfill(c, BLUE) or _isfill(c, GREY)) and c["x0"] >= x_lo and c["x1"] <= x_hi and c["top"] >= y_lo and c["bottom"] <= y_hi]
-    if len(fills) < 8:
+def _tone(col):
+    """'sel' = blue (selected) fill, 'grey' = light grey (unselected); anything else (black, white, red) is ignored."""
+    if not col or len(col) != 3:
         return None
-    w = fills[-8:]                      # the mountain icon (2 more fills) is drawn before the wedges
-    ctr = [((c["x0"] + c["x1"]) / 2, (c["top"] + c["bottom"]) / 2) for c in w]
+    r, g, b = col
+    if min(r, g, b) >= 0.92 or max(r, g, b) <= 0.16:
+        return None
+    if max(r, g, b) - min(r, g, b) <= 0.1:
+        return "grey" if 0.6 <= r <= 0.95 else None
+    return "sel" if b >= r + 0.15 else None
+
+
+def _rose(page, x_lo, x_hi, y_lo, y_hi, name, warnings):
+    """The compass is 8 filled wedges drawn in a fixed order, then (checked by geometry) each must sit in its own direction."""
+    shapes = [(c, _tone(c.get("non_stroking_color"))) for c in page.curves if c["x0"] >= x_lo and c["x1"] <= x_hi and c["top"] >= y_lo and c["bottom"] <= y_hi]
+    shapes = [(c, t) for c, t in shapes if t]
+    info = f"{len(shapes)} blue/grey shapes ({sum(1 for _, t in shapes if t == 'sel')} blue)"
+    if len(shapes) < 8:
+        warnings.append(f"Aspect compass not read for problem {name!r}: found {info}; need at least 8.")
+        return None
+    w = shapes[-8:]                      # the mountain icon (2 more fills) is drawn before the wedges
+    ctr = [((c["x0"] + c["x1"]) / 2, (c["top"] + c["bottom"]) / 2) for c, _ in w]
     cx, cy = sum(x for x, _ in ctr) / 8, sum(y for _, y in ctr) / 8
     for (x, y), b in zip(ctr, BEAR):
         d = abs(math.degrees(math.atan2(x - cx, -(y - cy))) % 360 - b)
-        if min(d, 360 - d) > 20:
+        if min(d, 360 - d) > 25:
+            warnings.append(f"Aspect compass not read for problem {name!r}: the last 8 shapes are not arranged as a compass ({info}).")
             return None
-    sel = {a for c, a in zip(w, WEDGES) if _isfill(c, BLUE)}
+    sel = {a for (c, t), a in zip(w, WEDGES) if t == "sel"}
     return [a for a in COMPASS if a in sel]
 
 
@@ -92,13 +102,12 @@ def _problems(page, warnings):
             for j in range(4):
                 if line[j]:
                     cols[j].append(" ".join(line[j]))
-        elev = next((m.group(0) for t in cols[0] for m in [re.search(r"\d{3,4}\s?m\b", t)] if m), None)
+        elevs = [m.group(0) for t in cols[0] for m in re.finditer(r"\d{3,4}\s?m\b", t)]      # a range shows two labels, top to bottom
+        elev = " / ".join(elevs) if elevs else None
         y_hi = rows[heads[k + 1] - 1][0]["top"] if k + 1 < len(heads) else hf[0]["top"]
-        aspects = _rose(page, bounds[0], bounds[1], rows[h][0]["top"] - 2, y_hi)
         name = _norm(" ".join(w["text"] for w in rows[h - 1]))
-        if aspects is None:
-            warnings.append(f"Aspect compass not read for problem {name!r}.")
-        out.append({"name": name, "elevation_text": elev, "aspects": aspects,
+        aspects = _rose(page, bounds[0], bounds[1], rows[h][0]["top"] - 2, y_hi, name, warnings)
+        out.append({"name": name, "elevation_text": elev, "elevations": elevs, "aspects": aspects,
                     "trend": cols[1][0] if cols[1] else None, "trend_note": " ".join(cols[1][1:]) or None,
                     "likely_locations": [], "distribution_raw": None, "size_raw": None})
     return out

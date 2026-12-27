@@ -3,7 +3,7 @@ Polite: identifies itself, pauses between requests, never retries aggressively. 
 stored copy, marked stale, with its ORIGINAL retrieval time, so nothing old is passed off as current."""
 import json, pathlib, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
-from sais_parser import parse_report
+from sais_parser import parse_report, PARSER_VERSION
 from sais_profile import parse_profile
 from sais_pdf import parse_report_pdf
 
@@ -47,6 +47,47 @@ def feed_items(xml, n):
     return out
 
 
+def _needs_pdf_aspects(r):
+    return (not r.get("not_retrieved") and r.get("aspects_pdf_try") != PARSER_VERSION
+            and any(p.get("aspects") is None and not re.search(r"no distinct", p.get("name") or "", re.I) for p in r.get("problems", [])))
+
+
+def _by_name(problems, name):
+    return next((x for x in problems if (x.get("name") or "").lower() == (name or "").lower()), None)
+
+
+def _merge_aspects(r, q):
+    """Copy aspects the report page could not give from the PDF of the same report (same problem name only)."""
+    got = []
+    for p in r.get("problems", []):
+        m = _by_name(q["problems"], p.get("name")) if p.get("aspects") is None else None
+        if m and m.get("aspects") is not None:
+            p["aspects"] = m["aspects"]
+            if not p.get("elevation_text") and m.get("elevation_text"):
+                p["elevation_text"], p["elevations"] = m["elevation_text"], m.get("elevations", [])
+            got.append(p["name"])
+    if got:
+        r["warnings"] = [w for w in r.get("warnings", []) if not any(w.startswith(f"Aspect compass not read for problem {n!r}") for n in got)]
+        r["warnings"].append("Aspects read from the report PDF: " + ", ".join(got) + ".")
+    return got
+
+
+def _carry(r, prev):
+    """A fresh parse of the latest page keeps aspects already recovered from the PDF, and the 'tried' marker, so the PDF is not asked for again."""
+    if not prev:
+        return
+    r["aspects_pdf_try"] = prev.get("aspects_pdf_try")
+    got = []
+    for p in r.get("problems", []):
+        m = _by_name(prev.get("problems", []), p.get("name")) if p.get("aspects") is None else None
+        if m and m.get("aspects") is not None:
+            p["aspects"] = m["aspects"]
+            got.append(p["name"])
+    if got:
+        r["warnings"] = [w for w in r.get("warnings", []) if not any(w.startswith(f"Aspect compass not read for problem {n!r}") for n in got)]
+        r["warnings"].append("Aspects read from the report PDF: " + ", ".join(got) + ".")
+
+
 def _day(r):
     return r.get("observations_date") or r.get("feed_date") or (r.get("forecast_valid_from") or "")[:10]
 
@@ -74,6 +115,7 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
         if r["report_id"] is None:
             raise ValueError("no report id (PDF link) found on the latest-report page")
         r["source_url"], r["feed_date"] = BASE.format(r["report_id"]), feed_dates.get(r["report_id"])
+        _carry(r, stored.get(r["report_id"]))
         stored[r["report_id"]] = r
     except Exception as e:
         failures.append({"source": "latest report page", "error": f"{type(e).__name__}: {e}"})
@@ -101,6 +143,16 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
             stored[rid] = r
         except Exception as e:
             failures.append({"source": f"report PDF {rid}", "error": f"{type(e).__name__}: {e}"})
+    # Aspects the report page could not give (and older stored reports read before the compass fix): one try per parser version from the PDF.
+    for rid, r in list(stored.items()):
+        if not _needs_pdf_aspects(r):
+            continue
+        time.sleep(pause)
+        r["aspects_pdf_try"] = PARSER_VERSION
+        try:
+            _merge_aspects(r, parse_report_pdf(get_bytes(PDF.format(rid)), retrieved_at=now))
+        except Exception as e:
+            failures.append({"source": f"report PDF {rid} (aspects)", "error": f"{type(e).__name__}: {e}"})
     reports = list(stored.values())
     history = sorted(stored.values(), key=_day, reverse=True)[:14]      # every retrieved report kept, for the weekly summary
     for it in items[:n]:

@@ -64,11 +64,43 @@ def test_synthetic_structure_change_raises():
 def test_aspects_read_from_compass_wedges_real_16_dec():
     assert parse_report(real)["problems"][0]["aspects"] == ["N", "NE", "E", "NW"]      # blue: NW, N, NE, E
 
-def test_synthetic_aspects_follow_the_fills():
-    flipped = real.replace('style="fill: #0670b8;" d="M0 0Z"/><path class="cls-3" d="M0 0Z"/></g><g><path style="fill: #d6d6d6;" d="M0 0Z"/>', 'style="fill: #d6d6d6;" d="M0 0Z"/><path class="cls-3" d="M0 0Z"/></g><g><path style="fill: #0670b8;" d="M0 0Z"/>', 1)
-    assert parse_report(flipped)["problems"][0]["aspects"] == ["N", "NE", "E", "W"]   # NW off, W on
+def wedge(html, name, fill):
+    """Return the page with one compass wedge's fill colour changed."""
+    i = html.index(f"<!--wedge:{name}-->")
+    j = html.index('style="fill: ', i) + len('style="fill: ')
+    return html[:j] + fill + html[html.index(";", j):]
 
-def test_synthetic_missing_wedge_gives_none_and_warning():
-    broken = real.replace('<g><path style="fill: #d6d6d6;" d="M0 0Z"/><path class="cls-3" d="M0 0Z"/></g>', '', 1)
+def test_synthetic_aspects_follow_the_fills():
+    flipped = wedge(wedge(real, "NW", "#d6d6d6"), "W", "#0670b8")
+    assert parse_report(flipped)["problems"][0]["aspects"] == ["N", "NE", "E", "W"]    # NW off, W on
+
+def test_synthetic_colour_drift_and_class_fills_still_read():
+    drift = real.replace("#0670b8;\" d=\"M16", "#2f6eb5;\" d=\"M16")          # NW wedge slightly different blue
+    assert parse_report(drift)["problems"][0]["aspects"] == ["N", "NE", "E", "NW"]
+    classes = real.replace("<defs><style>.cls-3{fill:#fff}</style></defs>", "<defs><style>.cls-3{fill:#fff}.on{fill:#0670b8}.off{fill:#d6d6d6}</style></defs>")
+    for name, on in (("NW", 1), ("W", 0), ("SW", 0), ("S", 0), ("SE", 0), ("E", 1), ("NE", 1), ("N", 1)):
+        i = classes.index(f"<!--wedge:{name}-->")
+        j = classes.index('style="fill: ', i)
+        k = classes.index('"', j + 7) + 1
+        classes = classes[:j] + f'class="{"on" if on else "off"}"' + classes[k:]
+    assert parse_report(classes)["problems"][0]["aspects"] == ["N", "NE", "E", "NW"]
+
+def test_synthetic_missing_wedge_gives_none_with_reason_never_a_guess():
+    broken = real.replace(real[real.index("<!--wedge:NW-->"):real.index("<!--wedge:W-->")], "")
     r = parse_report(broken)
-    assert r["problems"][0]["aspects"] is None and any("compass not read" in w for w in r["warnings"])
+    assert r["problems"][0]["aspects"] is None and any("not arranged as a compass" in w for w in r["warnings"])
+
+def test_synthetic_no_drawing_is_reported():
+    gone = real[:real.index("<svg>")] + real[real.index("</svg>") + 6:]
+    r = parse_report(gone)
+    assert r["problems"][0]["aspects"] is None and any("no drawing found" in w for w in r["warnings"])
+
+def test_range_elevation_keeps_both_labels():
+    two = real.replace('<text transform="translate(155.35 112)">1000m</text>', '<text>1200m</text><text>900m</text>')
+    p = parse_report(two)["problems"][0]
+    assert p["elevations"] == ["1200m", "900m"] and p["elevation_text"] == "1200m / 900m"
+
+def test_tone_classifier():
+    from sais_parser import _tone
+    assert _tone("#0670b8") == "sel" and _tone("#2f6eb5") == "sel" and _tone("#d6d6d6") == "grey" and _tone("#ccc") == "grey"
+    assert _tone("#fff") is None and _tone("#000000") is None and _tone("#c1282e") is None and _tone("red") is None

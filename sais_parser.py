@@ -5,6 +5,7 @@ Rules: never invent a hazard category; return None when a value is not published
 raise ParseError if the page no longer looks like a report so a structure
 change is visible instead of silently producing empty data.
 """
+import math
 import re
 from datetime import datetime
 from bs4 import BeautifulSoup
@@ -56,14 +57,111 @@ def _sections(start_h2):
 
 WEDGES = ["NW", "W", "SW", "S", "SE", "E", "NE", "N"]     # drawing order of the 8 wedges in the SAIS compass graphic
 COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-_BLUE, _GREY = "#0670b8", "#d6d6d6"
+BEAR = [315, 270, 225, 180, 135, 90, 45, 0]            # compass bearing of each wedge in WEDGES order
+PARSER_VERSION = 2                                      # bump when problem/aspect reading changes (triggers a one-off re-read from the PDF)
+
+
+def _vertices(d):
+    """Corner points of an SVG path (arc and curve end points only: enough to find which way a wedge points)."""
+    t = re.findall(r"[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", d or "")
+    need = {"M": 2, "L": 2, "T": 2, "H": 1, "V": 1, "A": 7, "C": 6, "S": 4, "Q": 4}
+    pts, i, cmd, x, y, sx, sy = [], 0, None, 0.0, 0.0, 0.0, 0.0
+    while i < len(t):
+        if t[i].isalpha():
+            cmd = t[i]
+            i += 1
+            if cmd in "Zz":
+                x, y = sx, sy
+                continue
+        if cmd is None or cmd.upper() not in need or i + need[cmd.upper()] > len(t):
+            break
+        c, rel = cmd.upper(), cmd.islower()
+        a = [float(v) for v in t[i:i + need[c]]]
+        i += need[c]
+        if c == "H":
+            x = x + a[0] if rel else a[0]
+        elif c == "V":
+            y = y + a[0] if rel else a[0]
+        else:
+            ex, ey = a[-2], a[-1]
+            x, y = (x + ex, y + ey) if rel else (ex, ey)
+        if c == "M":
+            sx, sy = x, y
+            cmd = "l" if rel else "L"
+        pts.append((x, y))
+    return pts
+
+
+def _tone(colour):
+    """'sel' for a blue (selected) fill, 'grey' for a light grey (unselected) fill, None for anything else (white outline, black, red arrow)."""
+    m = re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})", (colour or "").strip())
+    if not m:
+        return None
+    h = m.group(1)
+    h = "".join(ch * 2 for ch in h) if len(h) == 3 else h
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    if min(r, g, b) >= 235 or max(r, g, b) <= 40:
+        return None
+    if max(r, g, b) - min(r, g, b) <= 24:
+        return "grey"
+    return "sel" if b >= r + 40 else None
+
+
+def _fill(el, classmap):
+    m = re.search(r"fill:\s*(#[0-9a-fA-F]{3,6})", el.get("style") or "")
+    if m:
+        return m.group(1)
+    f = el.get("fill")
+    if f and f.startswith("#"):
+        return f
+    for c in el.get("class") or []:
+        if c in classmap:
+            return classmap[c]
+    return None
+
+
+def _aspects(svg, name, warnings):
+    """Read the compass: the last 8 blue/grey shapes are the wedges (NW W SW S SE E NE N). Each must sit in its own
+    direction relative to the others; if anything is off the result is None with a reason, never a guess."""
+    classmap = {}
+    for st in svg.find_all("style"):
+        for cls, body in re.findall(r"\.([\w-]+)\s*\{([^}]*)\}", st.get_text()):
+            m = re.search(r"fill:\s*(#[0-9a-fA-F]{3,6})", body)
+            if m:
+                classmap[cls] = m.group(1)
+    shapes = []
+    for el in svg.find_all(["path", "polygon"]):
+        tone = _tone(_fill(el, classmap))
+        if tone:
+            shapes.append((el, tone))
+    info = f"{len(shapes)} blue/grey shapes ({sum(1 for _, t in shapes if t == 'sel')} blue), {len(svg.find_all('path'))} paths, {len(svg.find_all('polygon'))} polygons"
+    if len(shapes) < 8:
+        warnings.append(f"Aspect compass not read for problem {name!r}: found {info}; need at least 8.")
+        return None
+    w = shapes[-8:]
+    ctr = []
+    for el, _ in w:
+        v = _vertices(el.get("d")) if el.name == "path" else [tuple(map(float, p)) for p in zip(*[iter(re.findall(r"-?\d*\.?\d+", el.get("points", "")))] * 2)]
+        if not v:
+            warnings.append(f"Aspect compass not read for problem {name!r}: a wedge shape had no readable outline ({info}).")
+            return None
+        xs, ys = [p[0] for p in v], [p[1] for p in v]
+        ctr.append(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2))
+    cx, cy = sum(x for x, _ in ctr) / 8, sum(y for _, y in ctr) / 8
+    for (x, y), b in zip(ctr, BEAR):
+        d = abs(math.degrees(math.atan2(x - cx, -(y - cy))) % 360 - b)
+        if min(d, 360 - d) > 25:
+            warnings.append(f"Aspect compass not read for problem {name!r}: the last 8 shapes are not arranged as a compass ({info}).")
+            return None
+    sel = {n for (_, t), n in zip(w, WEDGES) if t == "sel"}
+    return [a for a in COMPASS if a in sel]
 
 
 def _problems(soup, warnings):
     res = []
     for prob in soup.select("div.problem"):
         h3 = prob.find("h3")
-        item = {"name": _text(h3), "elevation_text": None, "trend": None, "trend_note": None,
+        item = {"name": _text(h3), "elevation_text": None, "elevations": [], "trend": None, "trend_note": None,
                 "likely_locations": [_text(x) for x in prob.select(".likelylocation")],
                 # Meter bars are drawn with colour classes only; kept raw, NOT interpreted.
                 "distribution_raw": None, "size_raw": None, "aspects": None}
@@ -71,17 +169,13 @@ def _problems(soup, warnings):
             title = _text(it.select_one(".problem__title"))
             if title == "Aspect/Elevation":
                 t = [x.get_text(strip=True) for x in it.find_all("text") if re.search(r"\d+\s*m", x.get_text())]
-                item["elevation_text"] = t[0] if t else None
-                fills = []
-                for pth in it.select("svg path[style]"):
-                    m = re.search(r"fill:\s*(#[0-9a-fA-F]{6})", pth.get("style", ""))
-                    if m and m.group(1).lower() in (_BLUE, _GREY):
-                        fills.append(m.group(1).lower())
-                if len(fills) == 8:
-                    sel = {n for n, f in zip(WEDGES, fills) if f == _BLUE}
-                    item["aspects"] = [a for a in COMPASS if a in sel]
+                item["elevations"] = t
+                item["elevation_text"] = " / ".join(t) if t else None      # as drawn, top to bottom; a range shows two labels
+                svg = it.find("svg")
+                if svg is not None:
+                    item["aspects"] = _aspects(svg, item["name"], warnings)
                 else:
-                    warnings.append(f"Aspect compass not read for problem {item['name']!r}: found {len(fills)} wedge fills, expected 8.")
+                    warnings.append(f"Aspect compass not read for problem {item['name']!r}: no drawing found (images: {len(it.find_all('img'))}).")
             elif title == "Trend":
                 b = it.find("b")
                 item["trend"] = _text(b)

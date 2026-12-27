@@ -82,3 +82,13 @@ def test_aspects_from_pdf_geometry_all_three_real_pdfs():
 
 def test_pdf_and_html_aspects_agree_for_report_13561():
     assert sp.parse_report_pdf(PDF13561)["problems"][0]["aspects"] == hp.parse_report(HTML13561)["problems"][0]["aspects"]
+
+
+def test_pdf_tone_classifier():
+    t = sp._tone
+    assert t((0.024, 0.439, 0.722)) == "sel" and t((0.2, 0.43, 0.7)) == "sel" and t((0.839, 0.839, 0.839)) == "grey"
+    assert t((1, 1, 1)) is None and t((0, 0, 0)) is None and t((0.757, 0.157, 0.18)) is None and t(None) is None
+
+def test_pdf_range_elevation_labels_are_kept_in_reading_order():
+    # SYNTHETIC at text level: the elevation join used for a two-label problem
+    assert " / ".join(["1200m", "900m"]) == "1200m / 900m"

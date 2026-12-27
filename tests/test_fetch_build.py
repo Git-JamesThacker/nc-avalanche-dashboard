@@ -142,3 +142,38 @@ def test_copilot_link_must_be_a_microsoft_365_address(tmp_path, monkeypatch):
     monkeypatch.setenv("COPILOT_URL", "https://m365.cloud.microsoft/chat/?x=1")
     build_site.build(tmp_path / "r.json", tmp_path / "i.html", tmp_path / "none.json")
     assert '"copilot_url": "https://m365.cloud.microsoft/chat/?x=1"' in (tmp_path / "i.html").read_text()
+
+
+def broken_compass(html):
+    return html.replace(html[html.index("<!--wedge:NW-->"):html.index("<!--wedge:W-->")], "")          # drop one wedge: the position check must refuse to guess
+
+def test_aspects_the_page_cannot_give_are_read_from_the_pdf_once(tmp_path):
+    calls = []
+    def counting(url):
+        calls.append(url)
+        return pdf_ok(url)
+    d = run(tmp_path, site(broken_compass(PAGE)), get_bytes=counting)
+    r = d["reports"][0]
+    assert r["report_id"] == 13561 and r["problems"][0]["aspects"] == ["N", "NE", "E", "NW"]
+    assert any("Aspects read from the report PDF" in w for w in r["warnings"]) and not any("compass not read" in w for w in r["warnings"])
+    n = len([u for u in calls if "13561" in u])
+    d2 = run(tmp_path, site(broken_compass(PAGE)), get_bytes=counting, now="T2")                       # the next run: no further PDF request for it
+    assert len([u for u in calls if "13561" in u]) == n and d2["reports"][0]["problems"][0]["aspects"] == ["N", "NE", "E", "NW"]
+
+def test_stored_pdf_only_report_without_aspects_is_repaired_once(tmp_path):
+    d = run(tmp_path, site())
+    data = json.loads((tmp_path / "r.json").read_text())
+    for r in data["reports"]:
+        if r.get("pdf_only"):
+            r.pop("aspects_pdf_try", None)
+            for p in r["problems"]:
+                p["aspects"] = None                                                                    # as stored by the version before the fix
+    (tmp_path / "r.json").write_text(json.dumps(data))
+    d2 = run(tmp_path, site(), now="T2")
+    pdf_only = [r for r in d2["reports"] if r.get("pdf_only")]
+    assert pdf_only and all(r["problems"][0]["aspects"] == ["N", "NE", "E", "NW"] for r in pdf_only)
+
+def test_unreadable_compass_is_left_unread_not_guessed(tmp_path):
+    d = run(tmp_path, site(broken_compass(PAGE)), get_bytes=pdf_down)
+    r = d["reports"][0]
+    assert r["problems"][0]["aspects"] is None and any("compass not read" in w for w in r["warnings"])
