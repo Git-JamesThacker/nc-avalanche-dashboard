@@ -211,3 +211,24 @@ def test_reports_older_than_the_five_shown_are_not_fetched_again_every_run(tmp_p
     first = len(calls)
     run(tmp_path, site(), get_bytes=counting, now="T2")
     assert first == 5 and len(calls) == first                      # nothing new to fetch on the second run (6 reports in the feed, 5 shown)
+
+
+def test_stored_one_thousand_and_zero_is_re_derived_and_reread_from_the_pdf_once(tmp_path):
+    run(tmp_path, site())
+    data = json.loads((tmp_path / "r.json").read_text())
+    old = [r for r in data["reports"] if r.get("pdf_only")][0]
+    p = old["problems"][0]
+    p["elevations"], p["elevation_text"], p["elevation_band_m"] = ["1000m", "0m"], "1000m / 0m", None        # as stored by the earlier version
+    old["parser_version"] = 2
+    old.pop("aspects_pdf_try", None)
+    (tmp_path / "r.json").write_text(json.dumps(data))
+    calls = []
+    def counting(url):
+        calls.append(url)
+        return pdf_ok(url)
+    d = run(tmp_path, site(), get_bytes=counting, now="T2")
+    r = [x for x in d["reports"] if x["report_id"] == old["report_id"]][0]
+    assert r["problems"][0]["elevation_text"] == "1000m" and r["problems"][0]["elevation_band_m"] is None         # 0m is not a band edge
+    assert len([u for u in calls if str(old["report_id"]) in u]) == 1
+    run(tmp_path, site(), get_bytes=counting, now="T3")
+    assert len([u for u in calls if str(old["report_id"]) in u]) == 1                                            # once per parser version

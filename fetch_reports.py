@@ -3,7 +3,7 @@ Polite: identifies itself, pauses between requests, never retries aggressively. 
 stored copy, marked stale, with its ORIGINAL retrieval time, so nothing old is passed off as current."""
 import json, pathlib, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
-from sais_parser import parse_report, PARSER_VERSION
+from sais_parser import parse_report, PARSER_VERSION, format_elevation
 from sais_profile import parse_profile
 from sais_pdf import parse_report_pdf
 
@@ -48,9 +48,17 @@ def feed_items(xml, n):
 
 
 def _needs_pdf_repair(r):
-    """Aspects missing, or a report stored before elevation bands were read: one try per parser version."""
+    """Aspects missing, or stored by an older parser version (so labels may be incomplete): one PDF re-read per parser version."""
     return (not r.get("not_retrieved") and r.get("aspects_pdf_try") != PARSER_VERSION
-            and any((p.get("aspects") is None and not re.search(r"no distinct", p.get("name") or "", re.I)) or "elevations" not in p for p in r.get("problems", [])))
+            and (r.get("parser_version") != PARSER_VERSION
+                 or any((p.get("aspects") is None and not re.search(r"no distinct", p.get("name") or "", re.I)) or "elevations" not in p for p in r.get("problems", []))))
+
+
+def _refresh_elevation(r):
+    """Re-derive the elevation text from the labels as stored, with the current rules (no request needed)."""
+    for p in r.get("problems", []):
+        if p.get("elevations"):
+            p["elevation_text"], p["elevation_band_m"] = format_elevation(p["elevations"])
 
 
 def _by_name(problems, name):
@@ -171,6 +179,8 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
             _merge_pdf(r, parse_report_pdf(get_bytes(PDF.format(rid)), retrieved_at=now))
         except Exception as e:
             failures.append({"source": f"report PDF {rid} (aspects)", "error": f"{type(e).__name__}: {e}"})
+    for r in stored.values():
+        _refresh_elevation(r)
     reports = list(stored.values())
     history = sorted(stored.values(), key=_day, reverse=True)[:14]      # every retrieved report kept, for the weekly summary
     for it in items[:n]:

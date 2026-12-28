@@ -6,7 +6,7 @@ Not interpreted: the aspect compass and the distribution/size bars are graphics;
 Untested: PDFs with more than one avalanche problem, and PDFs that include an Observations section."""
 import io, math, re, unicodedata
 import pdfplumber
-from sais_parser import ParseError, CATEGORIES, WEDGES, COMPASS, format_elevation
+from sais_parser import ParseError, CATEGORIES, WEDGES, COMPASS, format_elevation, PARSER_VERSION
 
 _CAT = "(" + "|".join(CATEGORIES) + ")"
 HEADINGS = {  # lower-case heading -> field
@@ -152,7 +152,7 @@ def parse_lines(lines, problems=None, source_url=None, retrieved_at=None, warnin
             fields[cur].append(l)
     f = {k: " ".join(v) or None for k, v in fields.items()}
     mh = re.search(r"avalanche hazard is\s+" + _CAT, f.get("observed_stability") or "", re.I)
-    return {"source": "SAIS", "source_type": "pdf", "pdf_only": True, "area": area, "report_id": None,
+    return {"source": "SAIS", "parser_version": PARSER_VERSION, "source_type": "pdf", "pdf_only": True, "area": area, "report_id": None,
             "source_url": source_url, "retrieved_at": retrieved_at, "pdf_urls": [],
             "forecast_valid_from": vfrom, "forecast_valid_to": vto, "forecast_hazard": hazard, "forecast_headline": headline or None,
             "problems": problems or [], "forecast_stability": f.get("forecast_stability"), "forecast_weather": f.get("forecast_weather"),

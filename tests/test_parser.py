@@ -106,3 +106,13 @@ def test_tone_classifier():
     from sais_parser import _tone
     assert _tone("#0670b8") == "sel" and _tone("#2f6eb5") == "sel" and _tone("#d6d6d6") == "grey" and _tone("#ccc") == "grey"
     assert _tone("#fff") is None and _tone("#000000") is None and _tone("#c1282e") is None and _tone("red") is None
+
+
+def test_a_zero_metre_label_is_not_shown_as_a_band():
+    from sais_parser import format_elevation
+    assert format_elevation(["1000m", "0m"]) == ("1000m", None) and format_elevation(["0m", "1020m"]) == ("1020m", None)
+    assert format_elevation(["1200m", "900m"]) == ("900m\u20131200m", [900, 1200]) and format_elevation(["1000m"]) == ("1000m", None) and format_elevation([]) == (None, None)
+
+def test_parse_results_carry_the_parser_version():
+    from sais_parser import PARSER_VERSION
+    assert parse_report(real)["parser_version"] == PARSER_VERSION

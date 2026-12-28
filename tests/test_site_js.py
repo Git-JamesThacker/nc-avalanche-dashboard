@@ -125,3 +125,16 @@ def test_elevation_band_is_shown_as_a_band_on_cards_detail_and_in_the_prompt(tmp
     o = run_js(html, "__test.compose('2026-12-10','2026-12-17',100000).text")
     assert "900m\u20131200m band" in o["cards"] and "900m\u20131200m (elevation band)" in o["detail"]
     assert "(elevation band 900m\u20131200m)" in o["extra"]
+
+
+def test_no_distinct_problem_gets_a_blank_placeholder_rose_like_every_other_card(tmp_path):
+    rep = {"report_id": 1, "feed_date": "2026-12-24", "source_url": "https://x", "pdf_urls": [], "pdf_only": False, "warnings": [],
+           "forecast_valid_from": "2026-12-24T18:00:00", "forecast_valid_to": "2026-12-25T18:00:00", "observed_hazard": "Low", "forecast_hazard": "Low",
+           "problems": [{"name": "No distinct avalanche problem", "elevation_text": None, "trend": None, "trend_note": None, "likely_locations": [], "aspects": None}]}
+    f = tmp_path / "np.json"
+    f.write_text(json.dumps({"generated_at": "2026-12-27T06:00:00+00:00", "reports": [rep], "history": [rep], "profiles": [], "failures": []}))
+    build_site.build(f, tmp_path / "np.html", tmp_path / "none.json")
+    c = run_js((tmp_path / "np.html").read_text())["cards"]
+    assert c.count("<svg") == 1 and "No aspects apply" in c and "aspects not read" not in c
+    assert "opacity:.55" in c and "fill:var(--ok)" not in c                      # an outline with no sector shaded, dimmed as a placeholder
+    assert 'aria-label="No aspects apply"' in c

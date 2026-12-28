@@ -58,13 +58,16 @@ def _sections(start_h2):
 WEDGES = ["NW", "W", "SW", "S", "SE", "E", "NE", "N"]     # drawing order of the 8 wedges in the SAIS compass graphic
 COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 BEAR = [315, 270, 225, 180, 135, 90, 45, 0]            # compass bearing of each wedge in WEDGES order
-PARSER_VERSION = 3                                      # bump when problem/aspect reading changes (triggers a one-off re-read from the PDF)
+PARSER_VERSION = 4                                      # bump when problem/aspect reading changes (triggers a one-off re-read from the PDF)
 
 
 def format_elevation(tokens):
-    """One label is shown as drawn (its arrow, above or below, is not read). Two labels mark a narrow band, shown low to high."""
+    """One label is shown as drawn (its arrow, above or below, is not read). Two labels mark a narrow band, shown low to high.
+    A label of 0m is how an unused end is drawn (an assumption, see README), so it is not shown as a band: the other label stays."""
     nums = [int(re.sub(r"\D", "", t)) for t in tokens if re.search(r"\d", t)]
     if len(tokens) == 2 and len(nums) == 2:
+        if 0 in nums:
+            return tokens[nums.index(max(nums))], None
         lo, hi = sorted(nums)
         return f"{lo}m\u2013{hi}m", [lo, hi]
     return (" / ".join(tokens) if tokens else None), None
@@ -244,7 +247,7 @@ def parse_report(html, source_url=None, retrieved_at=None):
                          "observed_at": f"{mm.group(3)}-{mm.group(2)}-{mm.group(1)}T{mm.group(4)}:{mm.group(5)}" if mm else None})
 
     return {
-        "source": "SAIS", "area": area, "report_id": rid, "source_url": source_url,
+        "source": "SAIS", "parser_version": PARSER_VERSION, "area": area, "report_id": rid, "source_url": source_url,
         "retrieved_at": retrieved_at, "pdf_urls": pdfs,
         "forecast_valid_from": _valid_dt("Valid from", soup), "forecast_valid_to": _valid_dt("Valid to", soup),
         "forecast_hazard": forecast_hazard,            # as published (heading)
