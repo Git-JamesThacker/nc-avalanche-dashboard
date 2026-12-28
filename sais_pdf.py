@@ -6,7 +6,7 @@ Not interpreted: the aspect compass and the distribution/size bars are graphics;
 Untested: PDFs with more than one avalanche problem, and PDFs that include an Observations section."""
 import io, math, re, unicodedata
 import pdfplumber
-from sais_parser import ParseError, CATEGORIES, WEDGES, COMPASS
+from sais_parser import ParseError, CATEGORIES, WEDGES, COMPASS, format_elevation
 
 _CAT = "(" + "|".join(CATEGORIES) + ")"
 HEADINGS = {  # lower-case heading -> field
@@ -103,11 +103,11 @@ def _problems(page, warnings):
                 if line[j]:
                     cols[j].append(" ".join(line[j]))
         elevs = [m.group(0) for t in cols[0] for m in re.finditer(r"\d{3,4}\s?m\b", t)]      # a range shows two labels, top to bottom
-        elev = " / ".join(elevs) if elevs else None
+        elev, band = format_elevation(elevs)
         y_hi = rows[heads[k + 1] - 1][0]["top"] if k + 1 < len(heads) else hf[0]["top"]
         name = _norm(" ".join(w["text"] for w in rows[h - 1]))
         aspects = _rose(page, bounds[0], bounds[1], rows[h][0]["top"] - 2, y_hi, name, warnings)
-        out.append({"name": name, "elevation_text": elev, "elevations": elevs, "aspects": aspects,
+        out.append({"name": name, "elevation_text": elev, "elevations": elevs, "elevation_band_m": band, "aspects": aspects,
                     "trend": cols[1][0] if cols[1] else None, "trend_note": " ".join(cols[1][1:]) or None,
                     "likely_locations": [], "distribution_raw": None, "size_raw": None})
     return out

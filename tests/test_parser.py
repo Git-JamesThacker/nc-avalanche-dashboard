@@ -95,10 +95,12 @@ def test_synthetic_no_drawing_is_reported():
     r = parse_report(gone)
     assert r["problems"][0]["aspects"] is None and any("no drawing found" in w for w in r["warnings"])
 
-def test_range_elevation_keeps_both_labels():
+def test_two_elevation_labels_are_a_narrow_band_shown_low_to_high():
     two = real.replace('<text transform="translate(155.35 112)">1000m</text>', '<text>1200m</text><text>900m</text>')
-    p = parse_report(two)["problems"][0]
-    assert p["elevations"] == ["1200m", "900m"] and p["elevation_text"] == "1200m / 900m"
+    q = parse_report(two)["problems"][0]
+    assert q["elevations"] == ["1200m", "900m"] and q["elevation_text"] == "900m\u20131200m" and q["elevation_band_m"] == [900, 1200]
+    one = parse_report(real)["problems"][0]
+    assert one["elevation_text"] == "1000m" and one["elevation_band_m"] is None          # a single label stays as drawn
 
 def test_tone_classifier():
     from sais_parser import _tone

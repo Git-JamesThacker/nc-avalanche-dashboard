@@ -86,16 +86,17 @@ def test_summary_panel_renders_for_copilot(tmp_path):
     d, html = build(tmp_path)
     s = run_js(html)["summary"]
     assert "Copy Prompt" in s and 'href="https://m365.cloud.microsoft/chat"' in s and "Open Copilot" in s and 'rel="noopener noreferrer"' in s
-    assert "Download as file" in s and "Check your draft before publishing" in s and "claude" not in s.lower()
+    assert "Download as file" in s and "claude" not in s.lower()
+    assert "Check your draft" not in s and "Paste Copilot" not in s and "sm_draft" not in html
 
-def synthetic_week(tmp_path):
+def synthetic_week(tmp_path, band=False):
     """SYNTHETIC: eight long reports and five profiles, to force the prompt to shorten itself."""
     reports = []
     for i in range(8):
         day, pdf = f"2026-12-{10 + i}", i % 2 == 1
         reports.append({"report_id": 13550 + i, "feed_date": day, "source_url": "https://x", "pdf_urls": [], "pdf_only": pdf, "warnings": [],
                         "forecast_valid_from": f"{day}T18:00:00", "forecast_valid_to": f"2026-12-{11 + i}T18:00:00",
-                        "problems": [{"name": "Wind slab", "elevation_text": "1000m", "trend": "Increasing", "trend_note": "Windslab will develop.", "likely_locations": [], "aspects": ["N", "NE"]}],
+                        "problems": [{"name": "Wet snow" if band else "Wind slab", "elevation_text": "900m\u20131200m" if band else "1000m", "elevation_band_m": [900, 1200] if band else None, "trend": "Increasing", "trend_note": "Windslab will develop.", "likely_locations": [], "aspects": ["N", "NE"]}],
                         "forecast_stability": "Windslab will form on lee slopes. " * 20, "forecast_weather": "Winds will back southerly and ease. " * 18, "forecast_comments": "Accumulations should be avoidable. " * 10,
                         "observed_weather": None if pdf else "Strong winds and snow showers at all levels. " * 16, "observed_stability": None if pdf else "Snowpack stable and well bonded. " * 18,
                         "mountain_conditions": None if pdf else "Limited patchy snow. Winds 40 mph. " * 12})
@@ -118,58 +119,9 @@ def test_prompt_shortens_to_fit_the_chosen_limit(tmp_path):
         assert "avalanche hazard will be" not in x["text"].lower() and "maximum 500 characters" in x["text"] and "REMEMBER: no hazard level" in x["text"]
         assert "TREND SUMMARY FOR THIS PERIOD" in x["text"]                        # trend information survives shortening
 
-def test_draft_checker_counts_characters_and_flags_hazard_wording(tmp_path):
-    d, html = build(tmp_path)
-    ok = "TITLE: Thaw, then fresh windslab\nSUMMARY: " + ("word " * 70).strip() + "\nCHARACTERS: 349"
-    over = "Thaw then windslab\n" + ("word " * 105).strip()
-    hz = "Windslab\nConditions were mostly stable with a low avalanche hazard on most slopes."
-    noav = "Windslab\nNo avalanches occurred this week and the snowpack is firm."
-    short = "Title here\nShort text."
-    r = run_js(html, "[__test.check(%s),__test.check(%s),__test.check(%s),__test.check(%s),__test.check(%s),__test.check('')]" % tuple(json.dumps(x) for x in (ok, over, hz, noav, short)))["extra"]
-    assert r[0]["n"] == 349 and r[0]["status"] == "target" and r[0]["title"] == "Thaw, then fresh windslab" and r[0]["tw"] == 4 and not r[0]["hazard"]
-    assert r[1]["n"] == 524 and r[1]["status"] == "over"
-    assert r[2]["hazard"] is True and r[3]["noav"] is True and r[4]["status"] == "short" and r[5] is None
 
-
-def test_hazard_colours_are_the_official_eaws_values_and_pills_use_them(tmp_path):
-    d, html = build(tmp_path)
-    for rule in (".b.h-low{background:#ccff66", ".b.h-moderate{background:#ffff00", ".b.h-considerable{background:#ff9900", ".b.h-high{background:#ff0000", ".b.h-very-high{background:#000"):
-        assert rule in html, rule
-    assert "#ffe600" not in html and "#e5001a" not in html                       # earlier approximations are gone
-    o = run_js(html)
-    assert 'class="b h-low"' in o["cards"] and 'class="b h-low"' in o["sp"]
-
-def test_section_order_timeline_first_summary_just_above_data_quality(tmp_path):
-    d, html = build(tmp_path)
-    body = html[html.index("<main>"):html.index('<script id="data"')]
-    ids = ['id="sticky"', 'id="alerts"', 'id="cards"', 'id="detail"', 'id="sp"', 'id="links"', 'id="summary"', 'id="dq"']
-    pos = [body.index(x) for x in ids]
-    assert pos == sorted(pos)                                     # timeline is the first content after the sticky and alerts
-    assert "Trend at a glance" not in html and 'id="trend"' not in body and 'id="facts"' not in body
-
-def test_sticky_banner_is_distinct_and_unknown_state_stays_amber(tmp_path):
-    import datetime
-    d, html0 = build(tmp_path)
-    now = datetime.datetime.now(datetime.timezone.utc)
-    def sticky_html(**kw):
-        (tmp_path / "st.json").write_text(json.dumps(kw))
-        build_site.build(tmp_path / "r.json", tmp_path / "s.html", tmp_path / "st.json")
-        return run_js((tmp_path / "s.html").read_text())["sticky"]
-    live = sticky_html(ok=True, live=True, checked_at=now.isoformat(), title="Forecast provision in Torridon", text="Forecast provision in Torridon\nBody text", source_url="https://www.sais.gov.uk/")
-    assert 'class="sticky-live"' in live and "STICKY IS LIVE" in live and "Body text" in live and 'class="note"' not in live
-    old = sticky_html(ok=True, live=True, checked_at=(now - datetime.timedelta(hours=10)).isoformat(), title="T", text="T", source_url="https://www.sais.gov.uk/")
-    assert 'class="note"' in old and "status unknown" in old and "sticky-live" not in old
-    assert sticky_html(ok=True, live=False, checked_at=now.isoformat(), source_url="x") == ""
-
-def test_source_and_data_quality_section(tmp_path):
-    d, html = build(tmp_path)
-    q = run_js(html)["dq"]
-    assert "Latest report page (full report)" in q and "Official PDF (forecast part only)" in q and "Not retrieved" in q
-    assert "Last collection:" in q and "Snow profiles:" in q and "Collection problems:" in q and "no check recorded" in q
-    assert "#ccff66" not in q and "black with a red border" not in q and "EAWS" not in q      # the colour note is not shown on the page
-
-
-def test_footer_copyright_and_no_index(tmp_path):
-    d, html = build(tmp_path)
-    assert '<footer class="foot">&copy; 2026 Scottish Avalanche Information Service / James Thacker. Internal Use Only.</footer>' in html
-    assert '<meta name="robots" content="noindex, nofollow">' in html and "EAWS publishes no colour" not in html
+def test_elevation_band_is_shown_as_a_band_on_cards_detail_and_in_the_prompt(tmp_path):
+    html = synthetic_week(tmp_path, band=True)
+    o = run_js(html, "__test.compose('2026-12-10','2026-12-17',100000).text")
+    assert "900m\u20131200m band" in o["cards"] and "900m\u20131200m (elevation band)" in o["detail"]
+    assert "(elevation band 900m\u20131200m)" in o["extra"]

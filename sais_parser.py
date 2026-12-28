@@ -58,7 +58,16 @@ def _sections(start_h2):
 WEDGES = ["NW", "W", "SW", "S", "SE", "E", "NE", "N"]     # drawing order of the 8 wedges in the SAIS compass graphic
 COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 BEAR = [315, 270, 225, 180, 135, 90, 45, 0]            # compass bearing of each wedge in WEDGES order
-PARSER_VERSION = 2                                      # bump when problem/aspect reading changes (triggers a one-off re-read from the PDF)
+PARSER_VERSION = 3                                      # bump when problem/aspect reading changes (triggers a one-off re-read from the PDF)
+
+
+def format_elevation(tokens):
+    """One label is shown as drawn (its arrow, above or below, is not read). Two labels mark a narrow band, shown low to high."""
+    nums = [int(re.sub(r"\D", "", t)) for t in tokens if re.search(r"\d", t)]
+    if len(tokens) == 2 and len(nums) == 2:
+        lo, hi = sorted(nums)
+        return f"{lo}m\u2013{hi}m", [lo, hi]
+    return (" / ".join(tokens) if tokens else None), None
 
 
 def _vertices(d):
@@ -161,7 +170,7 @@ def _problems(soup, warnings):
     res = []
     for prob in soup.select("div.problem"):
         h3 = prob.find("h3")
-        item = {"name": _text(h3), "elevation_text": None, "elevations": [], "trend": None, "trend_note": None,
+        item = {"name": _text(h3), "elevation_text": None, "elevations": [], "elevation_band_m": None, "trend": None, "trend_note": None,
                 "likely_locations": [_text(x) for x in prob.select(".likelylocation")],
                 # Meter bars are drawn with colour classes only; kept raw, NOT interpreted.
                 "distribution_raw": None, "size_raw": None, "aspects": None}
@@ -170,7 +179,7 @@ def _problems(soup, warnings):
             if title == "Aspect/Elevation":
                 t = [x.get_text(strip=True) for x in it.find_all("text") if re.search(r"\d+\s*m", x.get_text())]
                 item["elevations"] = t
-                item["elevation_text"] = " / ".join(t) if t else None      # as drawn, top to bottom; a range shows two labels
+                item["elevation_text"], item["elevation_band_m"] = format_elevation(t)      # two labels = a narrow band, e.g. 900m\u20131200m
                 svg = it.find("svg")
                 if svg is not None:
                     item["aspects"] = _aspects(svg, item["name"], warnings)

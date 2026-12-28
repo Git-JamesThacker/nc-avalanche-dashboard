@@ -177,3 +177,37 @@ def test_unreadable_compass_is_left_unread_not_guessed(tmp_path):
     d = run(tmp_path, site(broken_compass(PAGE)), get_bytes=pdf_down)
     r = d["reports"][0]
     assert r["problems"][0]["aspects"] is None and any("compass not read" in w for w in r["warnings"])
+
+
+def test_old_stored_report_gets_its_elevation_band_from_the_pdf_once(tmp_path, monkeypatch):
+    run(tmp_path, site())
+    data = json.loads((tmp_path / "r.json").read_text())
+    full = [r for r in data["reports"] if r.get("pdf_only")][0]          # an older stored report: only the latest page is re-read each run
+    full["problems"][0].pop("elevations"); full["problems"][0]["elevation_text"] = "1200m"; full.pop("aspects_pdf_try", None)      # as stored before bands were read
+    (tmp_path / "r.json").write_text(json.dumps(data))
+    real = fr.parse_report_pdf
+    calls = []
+    def fake(b, **kw):
+        q = real(b, **kw)
+        calls.append(1)
+        q["problems"][0].update(elevations=["1200m", "900m"], elevation_text="900m\u20131200m", elevation_band_m=[900, 1200])
+        return q
+    monkeypatch.setattr(fr, "parse_report_pdf", fake)
+    d = run(tmp_path, site(), now="T2")
+    r = [x for x in d["reports"] if x["report_id"] == full["report_id"]][0]
+    assert r["problems"][0]["elevation_text"] == "900m\u20131200m" and r["problems"][0]["elevation_band_m"] == [900, 1200]
+    assert any("Elevation read from the report PDF" in w for w in r["warnings"])
+    n = len(calls)
+    run(tmp_path, site(), now="T3")
+    assert len(calls) == n                                               # tried once, not on every run
+
+
+def test_reports_older_than_the_five_shown_are_not_fetched_again_every_run(tmp_path):
+    calls = []
+    def counting(url):
+        calls.append(url)
+        return pdf_ok(url)
+    run(tmp_path, site(), get_bytes=counting)
+    first = len(calls)
+    run(tmp_path, site(), get_bytes=counting, now="T2")
+    assert first == 5 and len(calls) == first                      # nothing new to fetch on the second run (6 reports in the feed, 5 shown)

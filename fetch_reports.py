@@ -47,44 +47,59 @@ def feed_items(xml, n):
     return out
 
 
-def _needs_pdf_aspects(r):
+def _needs_pdf_repair(r):
+    """Aspects missing, or a report stored before elevation bands were read: one try per parser version."""
     return (not r.get("not_retrieved") and r.get("aspects_pdf_try") != PARSER_VERSION
-            and any(p.get("aspects") is None and not re.search(r"no distinct", p.get("name") or "", re.I) for p in r.get("problems", [])))
+            and any((p.get("aspects") is None and not re.search(r"no distinct", p.get("name") or "", re.I)) or "elevations" not in p for p in r.get("problems", [])))
 
 
 def _by_name(problems, name):
     return next((x for x in problems if (x.get("name") or "").lower() == (name or "").lower()), None)
 
 
-def _merge_aspects(r, q):
-    """Copy aspects the report page could not give from the PDF of the same report (same problem name only)."""
-    got = []
+def _fix_warnings(r, got):
+    r["warnings"] = [w for w in r.get("warnings", []) if not any(w.startswith(f"Aspect compass not read for problem {n!r}") for n in got)]
+
+
+def _merge_pdf(r, q):
+    """Fill what the report page could not give (aspects) or older versions did not read (elevation band) from the PDF of the same report."""
+    asp, ele = [], []
     for p in r.get("problems", []):
-        m = _by_name(q["problems"], p.get("name")) if p.get("aspects") is None else None
-        if m and m.get("aspects") is not None:
+        m = _by_name(q["problems"], p.get("name"))
+        if not m:
+            continue
+        if p.get("aspects") is None and m.get("aspects") is not None:
             p["aspects"] = m["aspects"]
-            if not p.get("elevation_text") and m.get("elevation_text"):
-                p["elevation_text"], p["elevations"] = m["elevation_text"], m.get("elevations", [])
-            got.append(p["name"])
-    if got:
-        r["warnings"] = [w for w in r.get("warnings", []) if not any(w.startswith(f"Aspect compass not read for problem {n!r}") for n in got)]
-        r["warnings"].append("Aspects read from the report PDF: " + ", ".join(got) + ".")
-    return got
+            asp.append(p["name"])
+        qe = m.get("elevations") or []
+        if qe and ("elevations" not in p or len(qe) > len(p.get("elevations") or [])):
+            p["elevations"], p["elevation_text"], p["elevation_band_m"] = qe, m.get("elevation_text"), m.get("elevation_band_m")
+            ele.append(p["name"])
+    if asp:
+        _fix_warnings(r, asp)
+        r["warnings"].append("Aspects read from the report PDF: " + ", ".join(asp) + ".")
+    if ele:
+        r["warnings"].append("Elevation read from the report PDF: " + ", ".join(ele) + ".")
+    return asp, ele
 
 
 def _carry(r, prev):
-    """A fresh parse of the latest page keeps aspects already recovered from the PDF, and the 'tried' marker, so the PDF is not asked for again."""
+    """A fresh parse of the latest page keeps what was already recovered from the PDF, and the 'tried' marker, so the PDF is not asked for again."""
     if not prev:
         return
     r["aspects_pdf_try"] = prev.get("aspects_pdf_try")
     got = []
     for p in r.get("problems", []):
-        m = _by_name(prev.get("problems", []), p.get("name")) if p.get("aspects") is None else None
-        if m and m.get("aspects") is not None:
+        m = _by_name(prev.get("problems", []), p.get("name"))
+        if not m:
+            continue
+        if p.get("aspects") is None and m.get("aspects") is not None:
             p["aspects"] = m["aspects"]
             got.append(p["name"])
+        if len(m.get("elevations") or []) > len(p.get("elevations") or []):
+            p["elevations"], p["elevation_text"], p["elevation_band_m"] = m["elevations"], m.get("elevation_text"), m.get("elevation_band_m")
     if got:
-        r["warnings"] = [w for w in r.get("warnings", []) if not any(w.startswith(f"Aspect compass not read for problem {n!r}") for n in got)]
+        _fix_warnings(r, got)
         r["warnings"].append("Aspects read from the report PDF: " + ", ".join(got) + ".")
 
 
@@ -98,7 +113,10 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
     already collected, so the five-day history builds up. Days not collected show as NOT RETRIEVED with links."""
     out = pathlib.Path(out)
     old = json.loads(out.read_text()) if out.exists() else {}
-    stored = {r["report_id"]: r for r in old.get("reports", []) if not r.get("not_retrieved")}
+    stored = {}                                                    # everything already collected: the shown reports AND the older history
+    for r in old.get("history", []) + old.get("reports", []):
+        if not r.get("not_retrieved"):
+            stored[r["report_id"]] = r
     prev_p = {p["profile_id"]: p for p in old.get("profiles", [])}
     now = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     failures = []
@@ -145,12 +163,12 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
             failures.append({"source": f"report PDF {rid}", "error": f"{type(e).__name__}: {e}"})
     # Aspects the report page could not give (and older stored reports read before the compass fix): one try per parser version from the PDF.
     for rid, r in list(stored.items()):
-        if not _needs_pdf_aspects(r):
+        if not _needs_pdf_repair(r):
             continue
         time.sleep(pause)
         r["aspects_pdf_try"] = PARSER_VERSION
         try:
-            _merge_aspects(r, parse_report_pdf(get_bytes(PDF.format(rid)), retrieved_at=now))
+            _merge_pdf(r, parse_report_pdf(get_bytes(PDF.format(rid)), retrieved_at=now))
         except Exception as e:
             failures.append({"source": f"report PDF {rid} (aspects)", "error": f"{type(e).__name__}: {e}"})
     reports = list(stored.values())
