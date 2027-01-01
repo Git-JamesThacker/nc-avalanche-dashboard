@@ -40,5 +40,9 @@ if __name__ == "__main__":
         html = urllib.request.urlopen(req, timeout=30).read(900000).decode("utf-8", "replace")
         rows = re.findall(r"<tr[\s\S]*?</tr>", html)
         print(f"      table rows found: {len(rows)}")
-        for r in rows[:4]:
-            print("      ROW:", " ".join(r.split())[:600])
+        for i, r in enumerate(rows[:60]):
+            print(f"      ROW {i}:", " ".join(r.split())[:450])
+        for t in re.findall(r"<[^>]*date=[^>]*>[^<]{0,40}", html)[:15]:          # how the day tabs / dates are marked up
+            print("      DATE TAG:", " ".join(t.split())[:300])
+        for t in re.findall(r"<(?:h2|h3)[^>]*>[\s\S]{0,120}?</(?:h2|h3)>", html)[:12]:
+            print("      HEADING:", " ".join(t.split())[:200])
