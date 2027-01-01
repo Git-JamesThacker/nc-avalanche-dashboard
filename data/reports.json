@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T22:01:03+00:00",
+ "generated_at": "2027-01-01T22:14:17+00:00",
  "source": "SAIS RSS, latest report page, report PDFs, snow profile pages",
  "reports": [
   {
@@ -8,7 +8,7 @@
    "area": "Northern Cairngorms",
    "report_id": 13645,
    "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13645",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "pdf_urls": [
     "https://www.sais.gov.uk/_pdf/13645/",
     "https://www.sais.gov.uk/_pdf/13645/?bw=1"
@@ -156,7 +156,8 @@
     }
    ],
    "warnings": [],
-   "feed_date": "2027-01-01"
+   "feed_date": "2027-01-01",
+   "aspects_pdf_try": null
   },
   {
    "source": "SAIS",
@@ -1278,7 +1279,7 @@
    "area": "Northern Cairngorms",
    "report_id": 13645,
    "source_url": "https://www.sais.gov.uk/northern-cairngorms/?report_id=13645",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "pdf_urls": [
     "https://www.sais.gov.uk/_pdf/13645/",
     "https://www.sais.gov.uk/_pdf/13645/?bw=1"
@@ -1426,7 +1427,8 @@
     }
    ],
    "warnings": [],
-   "feed_date": "2027-01-01"
+   "feed_date": "2027-01-01",
+   "aspects_pdf_try": null
   },
   {
    "source": "SAIS",
@@ -2919,7 +2921,7 @@
    "source": "SAIS",
    "profile_id": 21275,
    "source_url": "https://www.sais.gov.uk/snow_profile/21275/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2027-01-01T11:30",
    "observer": "DG",
@@ -3020,7 +3022,7 @@
    "source": "SAIS",
    "profile_id": 21268,
    "source_url": "https://www.sais.gov.uk/snow_profile/21268/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-31T12:00",
    "observer": "DG",
@@ -3121,7 +3123,7 @@
    "source": "SAIS",
    "profile_id": 21261,
    "source_url": "https://www.sais.gov.uk/snow_profile/21261/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-30T11:30",
    "observer": "DG",
@@ -3218,7 +3220,7 @@
    "source": "SAIS",
    "profile_id": 21254,
    "source_url": "https://www.sais.gov.uk/snow_profile/21254/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-29T11:36",
    "observer": "JT",
@@ -3315,7 +3317,7 @@
    "source": "SAIS",
    "profile_id": 21248,
    "source_url": "https://www.sais.gov.uk/snow_profile/21248/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-28T12:00",
    "observer": "JT",
@@ -3450,7 +3452,7 @@
    "source": "SAIS",
    "profile_id": 21275,
    "source_url": "https://www.sais.gov.uk/snow_profile/21275/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2027-01-01T11:30",
    "observer": "DG",
@@ -3551,7 +3553,7 @@
    "source": "SAIS",
    "profile_id": 21268,
    "source_url": "https://www.sais.gov.uk/snow_profile/21268/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-31T12:00",
    "observer": "DG",
@@ -3652,7 +3654,7 @@
    "source": "SAIS",
    "profile_id": 21261,
    "source_url": "https://www.sais.gov.uk/snow_profile/21261/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-30T11:30",
    "observer": "DG",
@@ -3749,7 +3751,7 @@
    "source": "SAIS",
    "profile_id": 21254,
    "source_url": "https://www.sais.gov.uk/snow_profile/21254/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-29T11:36",
    "observer": "JT",
@@ -3846,7 +3848,7 @@
    "source": "SAIS",
    "profile_id": 21248,
    "source_url": "https://www.sais.gov.uk/snow_profile/21248/",
-   "retrieved_at": "2027-01-01T22:01:03+00:00",
+   "retrieved_at": "2027-01-01T22:14:17+00:00",
    "area": "Northern Cairngorms",
    "observed_at": "2026-12-28T12:00",
    "observer": "JT",
