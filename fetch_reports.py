@@ -115,7 +115,7 @@ def _day(r):
     return r.get("observations_date") or r.get("feed_date") or (r.get("forecast_valid_from") or "")[:10]
 
 
-def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_dir="data/saved", get_bytes=http_get_bytes, keep=8):
+def run(n=8, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_dir="data/saved", get_bytes=http_get_bytes, keep=8):
     """SAIS serves only the LATEST report page to automated clients (individual ?report_id= pages get a Cloudflare bot
     challenge, which this tool does not try to get round). So: read the latest report each run and keep every report
     already collected, so the five-day history builds up. Days not collected show as NOT RETRIEVED with links."""
@@ -125,7 +125,7 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
     for r in old.get("history", []) + old.get("reports", []):
         if not r.get("not_retrieved"):
             stored[r["report_id"]] = r
-    prev_p = {p["profile_id"]: p for p in old.get("profiles", [])}
+    prev_p = {p["profile_id"]: p for p in old.get("profile_history", []) + old.get("profiles", []) if not p.get("not_retrieved")}
     now = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     failures = []
     try:
@@ -194,8 +194,9 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
     src = next((r for r in reports if r.get("snow_profiles")), None)
     plist = list(src["snow_profiles"])[:n] if src else []
     if not plist:
-        plist = [{"profile_id": i, "url": PROF.format(i), "observed_at": prev_p[i].get("observed_at")} for i in sorted(prev_p, reverse=True)[:n]]
-    profiles = []
+        plist = [{"profile_id": i, "url": PROF.format(i), "observed_at": prev_p[i].get("observed_at")} for i in sorted(prev_p, reverse=True)[:5]]
+    listed = {it["profile_id"] for it in plist}
+    profiles = [dict(q) for i, q in prev_p.items() if i not in listed]        # profiles seen on earlier runs that the report page no longer lists
     for it in plist:
         time.sleep(pause)
         try:
@@ -207,7 +208,8 @@ def run(n=5, out="data/reports.json", pause=2.0, get=http_get, now=None, saved_d
             profiles.append(dict(prev_p[it["profile_id"]], stale=True) if it["profile_id"] in prev_p else
                             {"profile_id": it["profile_id"], "source_url": it["url"], "observed_at": it.get("observed_at"), "not_retrieved": True})
     profiles.sort(key=lambda p: p.get("observed_at") or "", reverse=True)
-    data = {"generated_at": now, "source": "SAIS RSS, latest report page, report PDFs, snow profile pages", "reports": reports, "history": history, "profiles": profiles, "failures": failures}
+    profile_history, profiles = profiles[:40], profiles[:n]           # everything collected is kept; the newest n are shown
+    data = {"generated_at": now, "source": "SAIS RSS, latest report page, report PDFs, snow profile pages", "reports": reports, "history": history, "profiles": profiles, "profile_history": profile_history, "failures": failures}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1))
     return data

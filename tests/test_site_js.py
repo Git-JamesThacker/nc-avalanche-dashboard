@@ -17,7 +17,7 @@ def build(tmp_path, pdf_ok=True):
         for k, v in pdfs.items():
             if k in u and pdf_ok: return v
         raise OSError("no pdf")
-    d = fr.run(out=tmp_path / "r.json", pause=0, get=get, get_bytes=gb, now="2026-12-18T22:00:00+00:00", saved_dir=tmp_path / "none")
+    d = fr.run(out=tmp_path / "r.json", pause=0, get=get, get_bytes=gb, now="2026-12-18T22:00:00+00:00", saved_dir=tmp_path / "none", n=5)
     build_site.build(tmp_path / "r.json", tmp_path / "i.html", tmp_path / "none.json")
     return d, (tmp_path / "i.html").read_text()
 
@@ -25,9 +25,9 @@ def run_js(html, extra="null"):
     code = re.findall(r"<script>(.*?)</script>", html, re.S)[0]
     data = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1).replace("<\\/", "</")
     stub = "var __test={};var els={};global.document={getElementById:function(i){if(i==='data')return{textContent:%s};return els[i]=els[i]||{innerHTML:'',textContent:''}}};\n" % json.dumps(data)
-    tail = "\nconsole.log(JSON.stringify({cards:els.cards.innerHTML,sticky:els.sticky.innerHTML,detail:els.detail.innerHTML,sp:els.sp.innerHTML,links:els.links.innerHTML,dq:els.dq.innerHTML,summary:els.summary.innerHTML,extra:(function(){return " + extra + "})()}));"
+    tail = "\nconsole.log(JSON.stringify({cards:els.cards.innerHTML,sticky:els.sticky.innerHTML,detail:els.detail.innerHTML,sp:els.sp.innerHTML,dlog:(els.dlog||{}).innerHTML,panels:[(els.panel_data||{}).hidden,(els.panel_tools||{}).hidden],links:els.links.innerHTML,dq:els.dq.innerHTML,summary:els.summary.innerHTML,extra:(function(){return " + extra + "})()}));"
     r = subprocess.run(["node", "-e", stub + code + tail], capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr[:500]
+    assert r.returncode == 0, r.stderr[-700:]
     return json.loads(r.stdout)
 
 def test_page_script_runs_and_draws_roses_and_labels(tmp_path):
@@ -138,3 +138,67 @@ def test_no_distinct_problem_gets_a_blank_placeholder_rose_like_every_other_card
     assert c.count("<svg") == 1 and "No aspects apply" in c and "aspects not read" not in c
     assert "opacity:.55" in c and "fill:var(--ok)" not in c                      # an outline with no sector shaded, dimmed as a placeholder
     assert 'aria-label="No aspects apply"' in c
+
+
+def _many(tmp_path, n_reports=8, n_profiles=8, fh=None):
+    """SYNTHETIC: eight reports and eight profiles, to check ordering, the accordion and the Considerable +/- label."""
+    reps = [{"report_id": 100 + i, "feed_date": f"2026-12-{10 + i:02d}", "source_url": "https://x", "pdf_urls": [], "pdf_only": False, "warnings": [],
+             "forecast_valid_from": f"2026-12-{10 + i:02d}T18:00:00", "forecast_valid_to": f"2026-12-{11 + i:02d}T18:00:00", "observed_hazard": "Low", "forecast_hazard": "Low",
+             "problems": []} for i in range(n_reports)]
+    profs = [{"profile_id": 200 + i, "source_url": "https://y", "observed_at": f"2026-12-{10 + i:02d}T11:30", "location": "Coire Cas", "altitude_m": 1150, "aspect_deg": 10,
+              "snow_depth_cm": 50, "air_temp_c": 1.0, "summit_air_temp_c": -1.0, "observed_hazard": "Moderate", "forecast_hazard": fh if i == n_profiles - 1 else "Low",
+              "snow_temps": [{"depth_cm": 0, "temp_c": -1.0}, {"depth_cm": 10, "temp_c": -2.0}]} for i in range(n_profiles)]
+    f = tmp_path / "m.json"
+    f.write_text(json.dumps({"generated_at": "2026-12-30T06:00:00+00:00", "reports": reps, "history": reps, "profiles": profs, "failures": []}))
+    build_site.build(f, tmp_path / "m.html", tmp_path / "none.json")
+    return run_js((tmp_path / "m.html").read_text())
+
+def test_eight_days_newest_first_with_the_second_four_in_an_accordion(tmp_path):
+    o = _many(tmp_path)
+    c, sp = o["cards"], o["sp"]
+    for html in (c, sp):
+        head, _, rest = html.partition('<details class="more">')
+        assert "See the next four" in rest and head.count('class="card') == 4 and rest.count('class="card') == 4
+    # newest first: 17 Dec report is top-left, the 10 Dec report is last; same for profiles
+    assert c.index("Published Thu 17 Dec") < c.index("Published Wed 16 Dec") < c.index("Published Fri 11 Dec") < c.index("Published Thu 10 Dec")
+    assert sp.index("Original profile 207") < sp.index("Original profile 206") < sp.index("Original profile 201") < sp.index("Original profile 200")
+    assert c.index("Published Mon 14 Dec") < c.index('<details class="more">') < c.index("Published Sun 13 Dec")   # first four visible, 13 Dec and older inside
+
+def test_fewer_than_five_days_has_no_accordion(tmp_path):
+    o = _many(tmp_path, 3, 3)
+    assert "<details" not in o["cards"] and "<details" not in o["sp"]
+
+@pytest.mark.parametrize("fh,cls", [("Considerable -", "h-considerable"), ("Considerable +", "h-considerable"), ("Moderate", "h-moderate")])
+def test_forecast_hazard_suffix_is_shown_and_coloured_by_the_base_category(tmp_path, fh, cls):
+    sp = _many(tmp_path, fh=fh)["sp"]
+    assert f'<span class="b {cls}">\u25cf {fh.upper()}</span>' in sp and "NOT PUBLISHED" not in sp
+
+
+def test_tabs_split_data_from_tools_and_daily_log_comes_first_in_tools():
+    h = (pathlib.Path(__file__).parent.parent / "build_site.py").read_text()
+    data_part, tools_part = h.split('<div id="panel_tools"')
+    for sec in ("Timeline", "Daily detail", "Snow profiles", "Source and data quality"):
+        assert f"<h2>{sec}</h2>" in data_part and f"<h2>{sec}</h2>" not in tools_part
+    order = [tools_part.index(x) for x in ("Information for the Daily Log", "Forecaster links", "Weekly snowpack summary")]
+    assert order == sorted(order)
+
+def test_daily_log_fields_and_published_text(tmp_path):
+    d, html = build(tmp_path)
+    o = run_js(html)
+    dl = o["dlog"]
+    for x in ("Summit air temp", "Wind speed (gusts)", "Wind direction", "Weather considerations and ground conditions", "Snow or weather warnings in place", "weather.metoffice.gov.uk/observations/gfjkvjeuz#?date=20"):
+        assert x in dl
+    assert dl.count("<option>") == 8 and "Published by SAIS, report of" in dl
+    assert "undefined" not in dl and "NaN" not in dl
+    assert len(re.findall(r'id="dl_txt"', dl)) == 1 and 'id="sm_txt"' not in dl
+
+
+def test_daily_log_text_follows_the_boxes_and_tabs_switch(tmp_path):
+    d, html = build(tmp_path)
+    extra = ("(['panel_data','panel_tools','tab_data','tab_tools'].forEach(function(i){document.getElementById(i)}),els.dl_t.value='-2.5',els.dl_w1.value='12',els.dl_w2.value='20',els.dl_d.value='NW',els.dl_c.value='Icy paths above 1000 m',els.dl_x.value='',"
+             "els.dl_t.oninput(),{txt:els.dl_txt.value,"
+             "after:(showTab('tools'),[els.panel_data.hidden,els.panel_tools.hidden,els.tab_tools.className]),back:(showTab('data'),[els.panel_data.hidden,els.panel_tools.hidden])})")
+    x = run_js(html, extra)["extra"]
+    assert x["txt"].splitlines()[1:] == ["Summit air temp (Cairn Gorm): -2.5\u00b0C", "Wind speed (gusts): 12\u201320 mph", "Wind direction: NW",
+                                         "Weather considerations and ground conditions: Icy paths above 1000 m", "Snow or weather warnings in place: not entered"]
+    assert x["after"] == [True, False, "tab on"] and x["back"] == [False, True]

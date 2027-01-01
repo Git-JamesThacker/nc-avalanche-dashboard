@@ -7,6 +7,7 @@ B = "https://www.sais.gov.uk"
 TARGETS = [("home page", B + "/"), ("RSS feed", B + "/feed/rss/?area=2"), ("area page (latest report)", B + "/northern-cairngorms/"),
            ("report page by id", B + "/northern-cairngorms/?report_id=13571"), ("report PDF", B + "/_pdf/13571/"),
            ("JSON forecast endpoint", B + "/api?action=getForecast"), ("snow profile page", B + "/snow_profile/21189/")]
+MO = "https://weather.metoffice.gov.uk/observations/gfjkvjeuz"      # Cairn Gorm Summit, last 24 hours (recorded, not forecast)
 
 
 def probe(url):
@@ -28,3 +29,16 @@ if __name__ == "__main__":
         st, h, n, start = probe(url)
         keep = {x: h.get(x) for x in ("server", "content-type", "cf-mitigated", "cf-ray") if h and h.get(x)}
         print(f"[{st}] {label}: {url}\n      {keep} bytes={n} start={' '.join(start.decode('utf-8', 'replace').split())[:90]!r}")
+
+    # Met Office observations page: is it readable, and what does the table look like? (first rows only, for writing a parser)
+    import re
+    time.sleep(3)
+    st, h, n, start = probe(MO)
+    print(f"\n[{st}] Met Office Cairn Gorm Summit observations: {MO} bytes={n}")
+    if st == 200:
+        req = urllib.request.Request(MO, headers={"User-Agent": UA})
+        html = urllib.request.urlopen(req, timeout=30).read(900000).decode("utf-8", "replace")
+        rows = re.findall(r"<tr[\s\S]*?</tr>", html)
+        print(f"      table rows found: {len(rows)}")
+        for r in rows[:4]:
+            print("      ROW:", " ".join(r.split())[:600])

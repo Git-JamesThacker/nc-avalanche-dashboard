@@ -26,8 +26,8 @@ def pdf_ok(url):
 def pdf_down(url):
     raise OSError("pdf down")
 
-def run(tmp, get, now="T1", get_bytes=pdf_ok, **kw):
-    return fr.run(out=tmp / "r.json", pause=0, get=get, now=now, saved_dir=tmp / "saved", get_bytes=get_bytes, **kw)
+def run(tmp, get, now="T1", get_bytes=pdf_ok, n=5, **kw):
+    return fr.run(out=tmp / "r.json", pause=0, get=get, now=now, saved_dir=tmp / "saved", get_bytes=get_bytes, n=n, **kw)
 
 def test_latest_report_full_and_earlier_days_from_pdf(tmp_path):
     d = run(tmp_path, site())
@@ -232,3 +232,13 @@ def test_stored_one_thousand_and_zero_is_re_derived_and_reread_from_the_pdf_once
     assert len([u for u in calls if str(old["report_id"]) in u]) == 1
     run(tmp_path, site(), get_bytes=counting, now="T3")
     assert len([u for u in calls if str(old["report_id"]) in u]) == 1                                            # once per parser version
+
+
+def test_profiles_seen_on_earlier_runs_are_kept_and_the_newest_eight_are_shown(tmp_path):
+    """SYNTHETIC earlier profiles: the report page lists only ~5, so older ones must build up in the stored data."""
+    old = [{"profile_id": 9000 + i, "source_url": "https://x", "observed_at": f"2026-12-{10 + i:02d}T11:30", "location": "Old"} for i in range(9)]
+    (tmp_path / "r.json").write_text(json.dumps({"reports": [], "history": [], "profiles": old[:4], "profile_history": old, "failures": []}))
+    d = run(tmp_path, site(), n=8)
+    ids = [p["profile_id"] for p in d["profiles"]]
+    assert len(ids) == 8 and [p.get("observed_at") for p in d["profiles"]] == sorted((p.get("observed_at") for p in d["profiles"]), reverse=True)
+    assert len(d["profile_history"]) >= 9 and {9000 + i for i in range(9)} <= {p["profile_id"] for p in d["profile_history"]}

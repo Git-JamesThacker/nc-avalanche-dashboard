@@ -31,10 +31,14 @@ def parse_profile(html, source_url=None, retrieved_at=None):
     warnings = []
     def hazard(k):
         v = f(k)
-        if v and v not in CATEGORIES:
+        if not v:
+            return None
+        m = re.fullmatch(r"(" + "|".join(CATEGORIES) + r")\s*([+\-\u2212\u2013]?)", v.strip(), re.I)
+        if not m:
             warnings.append(f"{k}: unrecognised category {v!r}; left empty")
             return None
-        return v
+        base = next(c for c in CATEGORIES if c.lower() == m.group(1).lower())
+        return base + (" " + m.group(2).replace("\u2212", "-").replace("\u2013", "-") if m.group(2) else "")   # "Considerable -" / "Considerable +" kept as published
 
     g = re.search(r"Max temp gradient:\s*(-?[\d.]+)", soup.get_text(" "))
     pid = re.search(r"snow_profile/(\d+)", source_url or "")

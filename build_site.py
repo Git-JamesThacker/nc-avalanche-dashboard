@@ -31,7 +31,7 @@ section{padding:20px 20px 16px;margin:18px 0}.card{padding:16px;transition:borde
 .note{background:var(--warnbg);color:#ffe9c4;border-left:5px solid var(--warn);padding:11px 14px;border-radius:10px;margin:12px 0}
 .strip{display:grid;gap:10px 8px;align-items:center;min-width:660px}.strip .h{color:var(--mute);font-size:.7rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}.strip .c{text-align:center;color:var(--ink)}
 .facts{margin:16px 0 4px;padding-left:20px}.facts li{margin:.25rem 0}.facts strong{color:var(--ink)}
-details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0}summary{cursor:pointer;color:var(--ink);list-style:revert}summary strong{font-weight:750}
+details.more{border-top:0;padding:14px 0 0}details.more>summary{margin-bottom:14px;font-weight:700;color:var(--link)}details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0}summary{cursor:pointer;color:var(--ink);list-style:revert}summary strong{font-weight:750}
 dl{margin:.7rem 0 .3rem;display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:6px 16px}dt{color:var(--mute)}dd{margin:0;color:var(--body)}
 @media(max-width:600px){dl{grid-template-columns:1fr}h1{font-size:1.6rem}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:6px 0 4px}
@@ -44,23 +44,38 @@ dl{margin:.7rem 0 .3rem;display:grid;grid-template-columns:minmax(150px,210px) 1
 .tiles.small{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.tiles.small .tile{padding:10px 36px 10px 14px}.tiles.small .t{font-size:.95rem;margin:0}
 .ctl{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0}.ctl label{color:var(--mute);font-size:.85rem}.ctl input{margin-left:8px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color-scheme:dark}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}.btn{display:inline-block;border:1.5px solid var(--ok);background:var(--ok);color:#04120a;font:inherit;font-weight:800;padding:9px 18px;border-radius:12px;cursor:pointer;text-decoration:none}.btn.alt{background:transparent;color:var(--link)}.btn:hover{filter:brightness(1.12)}
-textarea#sm_txt{width:100%;margin-top:10px;background:#0b1110;color:var(--body);border:1px solid var(--line);border-radius:10px;padding:12px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+textarea#sm_txt,textarea#dl_txt{width:100%;margin-top:10px;background:#0b1110;color:var(--body);border:1px solid var(--line);border-radius:10px;padding:12px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .ctl select{margin-left:8px;background:#0b1110;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color-scheme:dark}
 table{border-collapse:collapse;width:100%;min-width:640px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:.9rem}th{background:#0d1214;color:var(--ink)}
 .foot{max-width:1180px;margin:0 auto;padding:18px 18px 40px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem;text-align:center}
 .sticky-live{background:#38bdf8;color:#031018;border-radius:14px;padding:14px 18px;margin:14px 0;line-height:1.5;box-shadow:0 0 0 3px rgba(56,189,248,.3),0 12px 30px rgba(0,0,0,.45)}
 .sticky-live .tag{display:inline-block;background:#031018;color:#7dd3fc;font-weight:800;letter-spacing:.1em;padding:3px 12px;border-radius:999px;margin-right:10px}.sticky-live .when{font-size:.88rem}.sticky-live .st{margin-top:8px;font-size:1.05rem}
 .sticky-live a,.sticky-live a:hover{color:#031018;font-weight:700;text-decoration:underline}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:18px 0 0;border-bottom:1px solid var(--line)}
+.tab{background:transparent;color:var(--mute);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:10px 26px;font:inherit;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.tab:hover{color:var(--ink)}.tab.on{background:var(--ok);border-color:var(--ok);color:#04120a}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.dl .fld{background:#0b1110;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.dl .fld b{display:block;color:var(--ok);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.dl input,.dl select,.dl textarea{background:#05090a;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;color-scheme:dark;max-width:100%}.dl input[type=number]{width:5.5em}.dl textarea{width:100%;min-height:92px}
+.dl .wide{grid-column:1/-1}.dl .hint{display:block;color:var(--mute);font-size:.8rem;margin-top:6px}
+.pubbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:#0b1110}.pubbox dt{color:var(--ok);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}.pubbox dd{margin:2px 0 0;white-space:pre-line}
 </style></head><body><main>
-<header class="top"><div><div class="eyebrow">Scottish Avalanche Information Service \u00b7 Northern Cairngorms</div><h1>Avalanche Reports Dashboard</h1><p class="sub" id="meta"></p></div><div class="stamp" id="stamp"></div></header>
+<header class="top"><div><div class="eyebrow">Scottish Avalanche Information Service &middot; Northern Cairngorms</div><h1>Avalanche Reports Dashboard</h1><p class="sub" id="meta"></p></div><div class="stamp" id="stamp"></div></header>
 <div id="sticky"></div><div id="alerts"></div>
-<section><h2>Timeline</h2><p class="sub">Reports are dated by the day SAIS published them; each shows the forecast for the next period. Each rose shows the aspects of an avalanche problem (green wedges, N at the top), read from the SAIS compass graphic.</p><div class="grid" id="cards"></div></section>
+<nav class="tabs" role="tablist" aria-label="Dashboard sections"><button type="button" role="tab" id="tab_data" class="tab on" onclick="showTab('data')">Data</button><button type="button" role="tab" id="tab_tools" class="tab" onclick="showTab('tools')">Tools</button></nav>
+<div id="panel_data" role="tabpanel">
+<section><h2>Timeline</h2><p class="sub">Reports are dated by the day SAIS published them; each shows the forecast for the next period. Each rose shows the aspects of an avalanche problem (green wedges, N at the top), read from the SAIS compass graphic.</p><div id="cards"></div></section>
 <p class="note"><strong>Decision support only.</strong> Official SAIS information, shown as published and dated by the day each report was published. This page never assigns a hazard category: where a value is missing it says so, and a missing mention of avalanche activity is not evidence that none occurred.</p>
 <section><h2>Daily detail</h2><div id="detail"></div></section>
 <section><h2>Snow profiles</h2><div id="sp"></div></section>
+<section><h2>Source and data quality</h2><div class="scroll" id="dq"></div></section>
+</div>
+<div id="panel_tools" role="tabpanel" hidden>
+<section><h2>Information for the Daily Log</h2><div id="dlog"></div></section>
 <section><h2>Forecaster links</h2><div id="links"></div></section>
 <section><h2>Weekly snowpack summary: draft with Copilot</h2><div id="summary"></div></section>
-<section><h2>Source and data quality</h2><div class="scroll" id="dq"></div></section>
+</div>
 </main>
 <footer class="foot">&copy; 2026 Scottish Avalanche Information Service / James Thacker. Internal Use Only.</footer>
 <script id="data" type="application/json">__DATA__</script>
@@ -71,7 +86,8 @@ function fdate(d,o){return d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',
 function hm(iso){if(!iso)return'?';var d=new Date(iso),h=d.getHours(),m=d.getMinutes(),ap=h>=12?'pm':'am';h=h%12||12;return h+(m?'.'+('0'+m).slice(-2):'')+ap+' '+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
 function pub(r){return r.feed_date||r.observations_date||(r.forecast_valid_from||'').slice(0,10)||null}
 function valid(r){return r.forecast_valid_from?hm(r.forecast_valid_from)+' \u2192 '+hm(r.forecast_valid_to):'period not published'}
-function badge(v,pdf){return v?'<span class="b h-'+e(v.toLowerCase().replace(/ /g,'-'))+'">\u25cf '+e(v.toUpperCase())+'</span>':(pdf?'<span class="b x">NOT IN PDF</span>':'<span class="b x">NOT PUBLISHED</span>')}
+function hcls(v){var m=/^(very high|high|considerable|moderate|low)/i.exec(v||'');return m?m[1].toLowerCase().replace(/ /g,'-'):'x'}
+function badge(v,pdf){return v?'<span class="b h-'+e(hcls(v))+'">\u25cf '+e(v.toUpperCase())+'</span>':(pdf?'<span class="b x">NOT IN PDF</span>':'<span class="b x">NOT PUBLISHED</span>')}
 var gen=new Date(D.generated_at),age=(Date.now()-gen)/36e5;
 document.getElementById('meta').textContent='Source: SAIS RSS, latest report page, report PDFs and snow profile pages.';
 document.getElementById('stamp').innerHTML='<i></i>Last collection '+e(gen.toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+' UK time';
@@ -79,7 +95,8 @@ var al=document.getElementById('alerts');
 if(age>36)al.innerHTML+='<div class="note"><strong>Stale data:</strong> last successful collection was '+Math.round(age)+' hours ago.</div>';
 if(D.reports.some(function(r){return r.not_retrieved}))al.innerHTML+='<div class="note"><strong>Some reports not yet collected:</strong> SAIS only serves the latest report page to automated requests, so earlier days come from the official report PDF where possible. Use the links on the dashed cards for missing days.</div>';
 D.failures.forEach(function(f){al.innerHTML+='<div class="note"><strong>Collection problem:</strong> '+e(f.source||(f.profile_id?('profile '+f.profile_id):('report '+f.report_id)))+' \u2013 '+e(f.error)+'. Older stored data is marked stale where used.</div>'});
-var R=D.reports.slice().sort(function(a,b){return(pub(a)||'')<(pub(b)||'')?-1:1});
+var R=D.reports.slice().sort(function(a,b){return(pub(a)||'')<(pub(b)||'')?1:-1});
+function more(items,cls){if(!items.length)return'<p class="mut">Nothing collected yet.</p>';var h='<div class="grid">'+items.slice(0,4).join('')+'</div>';if(items.length>4)h+='<details class="more"><summary>See the next four</summary><div class="grid">'+items.slice(4,8).join('')+'</div></details>';return h}
 function rose(a,sz,dim){var c=sz/2,r=c-12,ord=['N','NE','E','SE','S','SW','W','NW'],sel=a||[],o='<svg viewBox="0 0 '+sz+' '+sz+'" width="'+sz+'" height="'+sz+'" role="img" aria-label="'+(dim?'No aspects apply':'Aspects: '+(a?(a.length?a.join(', '):'none'):'not read'))+'"'+(dim?' style="opacity:.55"':'')+'>';
  ord.forEach(function(n,i){var on=sel.indexOf(n)>=0,a0=(i*45-22.5-90)*Math.PI/180,a1=(i*45+22.5-90)*Math.PI/180;
   o+='<path d="M'+c+' '+c+' L'+(c+r*Math.cos(a0)).toFixed(1)+' '+(c+r*Math.sin(a0)).toFixed(1)+' A'+r+' '+r+' 0 0 1 '+(c+r*Math.cos(a1)).toFixed(1)+' '+(c+r*Math.sin(a1)).toFixed(1)+' Z" style="fill:'+(on?'var(--ok)':'#26313a')+';stroke:var(--card);stroke-width:1.5"><title>'+n+(on?' (selected)':'')+'</title></path>'});
@@ -89,14 +106,14 @@ function prob(r){var P=r.problems||[];if(!P.length)return'<div class="none">None
  return'<div class="roses">'+P.map(function(p){var a=p.aspects;if(/no distinct/i.test(p.name||''))return'<div class="rose">'+rose([],100,1)+'<strong>'+e(p.name)+'</strong><div class="asp">No aspects apply</div></div>';return'<div class="rose">'+rose(a,100)+'<strong>'+e(p.name)+'</strong><div class="asp">'+(a?(a.length?e(a.join(' ')):'no aspects'):'aspects not read')+'</div><div class="mut sm">'+e([p.elevation_text?p.elevation_text+(p.elevation_band_m?' band':''):'',p.trend].filter(Boolean).join(' \u00b7 '))+'</div><div class="mut sm">'+(a?'SAIS graphic':'see original report')+'</div></div>'}).join('')+'</div>'}
 function pdet(r){var P=r.problems||[];return P.length?P.map(function(p){return'<strong>'+e(p.name)+'</strong>'+(p.elevation_text?' \u00b7 '+e(p.elevation_text)+(p.elevation_band_m?' (elevation band)':''):'')+(p.trend?' \u00b7 trend '+e(p.trend):'')+(p.trend_note?': '+e(p.trend_note):'')+(p.aspects?'<br>Aspects: '+e(p.aspects.join(' ')):'')+(p.likely_locations&&p.likely_locations.length?'<br>Likely locations: '+e(p.likely_locations.join(', ')):'')}).join('<br><br>'):'None listed'}
 // ---- timeline cards
-var cards='';
+var cards=[];
 R.forEach(function(r){var dd=fdate(pub(r));
- if(r.not_retrieved){cards+='<div class="card dashed"><div class="date">Published '+e(dd)+'</div><span class="b x">NOT RETRIEVED</span><p class="mut">This report has not been collected yet. Open it in a browser:</p><a href="'+e(r.source_url)+'">Original report</a> \u00b7 <a href="'+e((r.pdf_urls||[])[0])+'">PDF</a></div>';return}
- cards+='<div class="card"><div class="date">Published '+e(dd)+'</div><div class="valid"><span class="lbl">Forecast for the next period</span>'+e(valid(r))+'</div>'+(r.stale?'<span class="b x">STALE \u2013 retrieved '+e(r.retrieved_at)+'</span>':'')+(r.pdf_only?'<div class="mut sm">From the official PDF: forecast part only</div>':'')+'<span class="lbl">Observed hazard</span>'+badge(r.observed_hazard,r.pdf_only)+'<span class="lbl">Forecast hazard</span>'+badge(r.forecast_hazard)+'<span class="lbl">Avalanche problems</span>'+prob(r)+'<div class="links"><a href="'+e(r.source_url)+'">Original report</a></div></div>'});
-document.getElementById('cards').innerHTML=cards;
+ if(r.not_retrieved){cards.push('<div class="card dashed"><div class="date">Published '+e(dd)+'</div><span class="b x">NOT RETRIEVED</span><p class="mut">This report has not been collected yet. Open it in a browser:</p><a href="'+e(r.source_url)+'">Original report</a> \u00b7 <a href="'+e((r.pdf_urls||[])[0])+'">PDF</a></div>');return}
+ cards.push('<div class="card"><div class="date">Published '+e(dd)+'</div><div class="valid"><span class="lbl">Forecast for the next period</span>'+e(valid(r))+'</div>'+(r.stale?'<span class="b x">STALE \u2013 retrieved '+e(r.retrieved_at)+'</span>':'')+(r.pdf_only?'<div class="mut sm">From the official PDF: forecast part only</div>':'')+'<span class="lbl">Observed hazard</span>'+badge(r.observed_hazard,r.pdf_only)+'<span class="lbl">Forecast hazard</span>'+badge(r.forecast_hazard)+'<span class="lbl">Avalanche problems</span>'+prob(r)+'<div class="links"><a href="'+e(r.source_url)+'">Original report</a></div></div>')});
+document.getElementById('cards').innerHTML=more(cards);
 // ---- daily detail
 var det='';
-R.slice().reverse().forEach(function(r){if(r.not_retrieved)return;
+R.forEach(function(r){if(r.not_retrieved)return;
  var rows=[['Published',e(fdate(pub(r),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))],['Forecast for the next period',e(valid(r))],['Avalanche problems',pdet(r),1],['Forecast stability',e(r.forecast_stability)],['Forecast weather',e(r.forecast_weather)],['Comments',e(r.forecast_comments)],['Observed weather',e(r.observed_weather)],['Observed snowpack',e(r.observed_stability)],['Mountain conditions',e(r.mountain_conditions)]];
  var dl=rows.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+(x[1]||(r.pdf_only?'Not in the PDF':'Not published'))+'</dd>'}).join('');
  var w=r.warnings&&r.warnings.length?'<dt>Parser warnings</dt><dd>'+e(r.warnings.join('; '))+'</dd>':'';
@@ -104,26 +121,26 @@ R.slice().reverse().forEach(function(r){if(r.not_retrieved)return;
  det+='<details><summary><strong>Published '+e(fdate(pub(r)))+'</strong> \u2013 observed '+e(r.observed_hazard||(r.pdf_only?'not in PDF':'not published'))+', forecast '+e(r.forecast_hazard||'not published')+'</summary><dl>'+dl+w+'<dt>Links</dt><dd><a href="'+e(r.source_url)+'">SAIS report '+e(r.report_id)+'</a>'+pdf+'</dd></dl></details>'});
 document.getElementById('detail').innerHTML=det||'<p class="mut">No reports retrieved yet.</p>';
 (function(){
-var PR=(D.profiles||[]).slice().sort(function(a,b){return(a.observed_at||'')<(b.observed_at||'')?-1:1}),box=document.getElementById('sp');
+var PR=(D.profiles||[]).slice().sort(function(a,b){return(a.observed_at||'')<(b.observed_at||'')?1:-1}),box=document.getElementById('sp');
 if(!PR.length){box.innerHTML='<p>No snow profiles retrieved.</p>';return}
 function nv(v,u,d){return v==null?'not published':(d!=null?v.toFixed(d):v)+(u||'')}
 function lab(at){return at?new Date(at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'Unknown date'}
 function tm(at){return at?at.slice(11,16):''}
 function c8(a){return a==null?'':' ('+['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8]+')'}
 var P=PR.map(function(q){return{id:q.profile_id,url:q.source_url,at:q.observed_at,na:!!q.not_retrieved,stale:!!q.stale,ret:q.retrieved_at,loc:q.location,grid:q.grid,alt:q.altitude_m,asp:q.aspect_deg,inc:q.incline_deg,air:q.air_temp_c,sum:q.summit_air_temp_c,depth:q.snow_depth_cm,grad:q.max_temp_gradient_c_per_10cm,oh:q.observed_hazard,fh:q.forecast_hazard,ws:q.wind_speed_mph,wd:q.wind_dir_deg,rain:q.rain_at_900,obs:q.observer,temps:(q.snow_temps||[]).map(function(t){return[t.depth_cm,t.temp_c]})}});
-var vals=[];P.forEach(function(p){if(!p.na){if(p.air!=null)vals.push(Math.abs(p.air));if(p.sum!=null)vals.push(Math.abs(p.sum))}});
+var PC=P.slice().reverse(),vals=[];P.forEach(function(p){if(!p.na){if(p.air!=null)vals.push(Math.abs(p.air));if(p.sum!=null)vals.push(Math.abs(p.sum))}});
 var out='';
-if(vals.length){var R=Math.max(4,Math.ceil(Math.max.apply(null,vals))+1),X0=110,W=500/P.length,Y0=20,H=160;
+if(vals.length){var R=Math.max(4,Math.ceil(Math.max.apply(null,vals))+1),X0=110,W=500/PC.length,Y0=20,H=160;
  var y=function(v){return Y0+(R-v)/(2*R)*H};
  var s='<div class="scroll"><svg viewBox="0 0 640 235" role="img" aria-label="Air temperature at each snow profile, above and below freezing" style="width:100%;min-width:560px;max-width:720px;height:auto"><style>.tr text{fill:var(--ink);font-size:11px;font-family:system-ui,Arial,sans-serif}</style><g class="tr">';
  s+='<rect x="'+X0+'" y="'+Y0+'" width="500" height="'+(y(0)-Y0)+'" style="fill:var(--warnbg)"/><rect x="'+X0+'" y="'+y(0)+'" width="500" height="'+(Y0+H-y(0))+'" style="fill:var(--bg);stroke:var(--line)"/>';
  [-R,-R/2,R/2,R].forEach(function(v){s+='<line x1="'+X0+'" x2="610" y1="'+y(v)+'" y2="'+y(v)+'" style="stroke:var(--line)"/><text x="'+(X0-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(v>0?'+':'')+v+'\u00b0C</text>'});
  s+='<line x1="'+X0+'" x2="610" y1="'+y(0)+'" y2="'+y(0)+'" style="stroke:var(--ink);stroke-width:1.5"/><text x="'+(X0-6)+'" y="'+(y(0)+4)+'" text-anchor="end" style="font-weight:700">0\u00b0C</text><text x="'+(X0+6)+'" y="'+(Y0+13)+'">Air above freezing</text><text x="'+(X0+6)+'" y="'+(Y0+H-6)+'">Air below freezing</text>';
- var ser=function(key,col,obs,off){var pts=[];P.forEach(function(p,i){if(!p.na&&p[key]!=null)pts.push({x:X0+W*i+W/2+off,y:y(p[key]),v:p[key]})});var o='';
+ var ser=function(key,col,obs,off){var pts=[];PC.forEach(function(p,i){if(!p.na&&p[key]!=null)pts.push({x:X0+W*i+W/2+off,y:y(p[key]),v:p[key]})});var o='';
   for(var i=0;i<pts.length-1;i++)o+='<line x1="'+pts[i].x+'" y1="'+pts[i].y+'" x2="'+pts[i+1].x+'" y2="'+pts[i+1].y+'" style="stroke:'+col+';stroke-width:2.5"/>';
   pts.forEach(function(q){o+='<circle cx="'+q.x+'" cy="'+q.y+'" r="5.5" style="fill:'+(obs?col:'var(--card)')+';stroke:'+col+';stroke-width:2"/><text x="'+q.x+'" y="'+(obs?q.y-10:q.y+19)+'" text-anchor="middle">'+(q.v>0?'+':'')+q.v.toFixed(1)+'\u00b0</text>'});return o};
  s+=ser('air','var(--link)',true,-12)+ser('sum','var(--warn)',false,12);
- P.forEach(function(p,i){var cx=X0+W*i+W/2;s+='<text x="'+cx+'" y="'+(Y0+H+20)+'" text-anchor="middle" style="font-weight:700;font-size:12px">'+e(lab(p.at))+'</text><text x="'+cx+'" y="'+(Y0+H+34)+'" text-anchor="middle" style="fill:var(--mute)">'+(p.na?'not retrieved':e(tm(p.at)))+'</text>'});
+ PC.forEach(function(p,i){var cx=X0+W*i+W/2;s+='<text x="'+cx+'" y="'+(Y0+H+20)+'" text-anchor="middle" style="font-weight:700;font-size:12px">'+e(lab(p.at))+'</text><text x="'+cx+'" y="'+(Y0+H+34)+'" text-anchor="middle" style="fill:var(--mute)">'+(p.na?'not retrieved':e(tm(p.at)))+'</text>'});
  out+=s+'</g></svg></div><p class="sub"><span style="color:var(--link);font-weight:700">\u25cf\u2501 Air temperature at the profile site</span> &nbsp; <span style="color:var(--warn);font-weight:700">\u25cb\u2501 Summit station air temperature</span>, as recorded on each profile. Above the zero line the air is above freezing, below it sub-zero.</p>'}
 else out+='<p>No air temperatures published in the retrieved profiles.</p>';
 function mini(p){if(!p.temps.length)return'<p class="sub">No snow temperatures published.</p>';
@@ -135,12 +152,13 @@ function mini(p){if(!p.temps.length)return'<p class="sub">No snow temperatures p
  o+='<polyline fill="none" points="'+p.temps.map(function(t){return X(t[1])+','+Yd(t[0])}).join(' ')+'" style="stroke:var(--link);stroke-width:2"/>';
  p.temps.forEach(function(t){o+='<circle cx="'+X(t[1])+'" cy="'+Yd(t[0])+'" r="3" style="fill:var(--link)"><title>'+t[0]+' cm: '+t[1].toFixed(1)+'\u00b0C</title></circle>'});
  return o+'</g></svg>'}
-var hz=function(v){return v?'<span class="b h-'+e(v.toLowerCase().replace(/ /g,'-'))+'">\u25cf '+e(v.toUpperCase())+'</span>':'<span class="b x">NOT PUBLISHED</span>'};
-out+='<p class="sub">Cards show snow temperature by depth (shading is the measured snow depth, dashed line is 0\u00b0C) and the maximum temperature gradient exactly as SAIS publishes it. Missing values say so.</p><div class="grid">';
+var hz=function(v){return v?'<span class="b h-'+e(hcls(v))+'">\u25cf '+e(v.toUpperCase())+'</span>':'<span class="b x">NOT PUBLISHED</span>'};
+out+='<p class="sub">Cards show snow temperature by depth (shading is the measured snow depth, dashed line is 0\u00b0C) and the maximum temperature gradient exactly as SAIS publishes it. Missing values say so. Newest first, top left.</p>';
+var pc=[];
 P.forEach(function(p){
- if(p.na){out+='<div class="card" style="border-style:dashed"><strong>'+e(lab(p.at))+' '+e(tm(p.at))+'</strong><br><span class="b x">NOT RETRIEVED</span><p>This profile could not be read in the latest collection.</p><a href="'+e(p.url)+'">Open SAIS profile '+e(p.id)+'</a></div>';return}
- out+='<div class="card"><strong>'+e(lab(p.at))+' '+e(tm(p.at))+'</strong> '+(p.stale?'<span class="b x">STALE \u2013 retrieved '+e(p.ret)+'</span>':'')+'<br>'+e(p.loc||'Location not published')+'<dl style="grid-template-columns:110px 1fr"><dt>Grid</dt><dd>'+e(p.grid||'not published')+'</dd><dt>Altitude</dt><dd>'+nv(p.alt,' m')+'</dd><dt>Aspect</dt><dd>'+(p.asp==null?'not published':p.asp+'\u00b0'+c8(p.asp))+'</dd><dt>Incline</dt><dd>'+nv(p.inc,'\u00b0')+'</dd><dt>Air temp</dt><dd>'+nv(p.air,'\u00b0C',1)+' (summit '+nv(p.sum,'\u00b0C',1)+')</dd><dt>Snow depth</dt><dd>'+nv(p.depth,' cm')+'</dd><dt>Wind</dt><dd>'+(p.wd==null?'direction n/a':p.wd+'\u00b0')+', '+nv(p.ws,' mph')+'</dd><dt>Rain at 900 m</dt><dd>'+e(p.rain||'not published')+'</dd><dt>Observer</dt><dd>'+e(p.obs||'not published')+'</dd></dl><span class="lbl">Snow temperature by depth</span>'+mini(p)+'<div><strong>Max temp gradient: '+nv(p.grad,'\u00b0C/10 cm',1)+'</strong> (as published)</div><span class="lbl">Observed hazard</span>'+hz(p.oh)+'<span class="lbl">Forecast hazard</span>'+hz(p.fh)+'<span class="lbl"><a href="'+e(p.url)+'">Original profile '+e(p.id)+'</a></span></div>'});
-box.innerHTML=out+'</div>';
+ if(p.na){pc.push('<div class="card" style="border-style:dashed"><strong>'+e(lab(p.at))+' '+e(tm(p.at))+'</strong><br><span class="b x">NOT RETRIEVED</span><p>This profile could not be read in the latest collection.</p><a href="'+e(p.url)+'">Open SAIS profile '+e(p.id)+'</a></div>');return}
+ pc.push('<div class="card"><strong>'+e(lab(p.at))+' '+e(tm(p.at))+'</strong> '+(p.stale?'<span class="b x">STALE \u2013 retrieved '+e(p.ret)+'</span>':'')+'<br>'+e(p.loc||'Location not published')+'<dl style="grid-template-columns:110px 1fr"><dt>Grid</dt><dd>'+e(p.grid||'not published')+'</dd><dt>Altitude</dt><dd>'+nv(p.alt,' m')+'</dd><dt>Aspect</dt><dd>'+(p.asp==null?'not published':p.asp+'\u00b0'+c8(p.asp))+'</dd><dt>Incline</dt><dd>'+nv(p.inc,'\u00b0')+'</dd><dt>Air temp</dt><dd>'+nv(p.air,'\u00b0C',1)+' (summit '+nv(p.sum,'\u00b0C',1)+')</dd><dt>Snow depth</dt><dd>'+nv(p.depth,' cm')+'</dd><dt>Wind</dt><dd>'+(p.wd==null?'direction n/a':p.wd+'\u00b0')+', '+nv(p.ws,' mph')+'</dd><dt>Rain at 900 m</dt><dd>'+e(p.rain||'not published')+'</dd><dt>Observer</dt><dd>'+e(p.obs||'not published')+'</dd></dl><span class="lbl">Snow temperature by depth</span>'+mini(p)+'<div><strong>Max temp gradient: '+nv(p.grad,'\u00b0C/10 cm',1)+'</strong> (as published)</div><span class="lbl">Observed hazard</span>'+hz(p.oh)+'<span class="lbl">Forecast hazard</span>'+hz(p.fh)+'<span class="lbl"><a href="'+e(p.url)+'">Original profile '+e(p.id)+'</a></span></div>')});
+box.innerHTML=out+more(pc);
 })();
 (function(){var S=D.sticky,b=document.getElementById('sticky');
 function uk(t){return new Date(t).toLocaleString('en-GB',{timeZone:'Europe/London'})}
@@ -150,6 +168,42 @@ if(!S.ok||age>5){b.innerHTML='<div class="note"><strong>Sticky notice status unk
 if(S.live){var t=String(S.text||'').split('\n');if(t[0]===S.title)t.shift();
  b.innerHTML='<div class="sticky-live" role="status"><span class="tag">STICKY IS LIVE</span><span class="when">SAIS home page notice, checked '+e(uk(S.checked_at))+' UK time'+(S.first_seen?', first seen by this dashboard '+e(uk(S.first_seen)):'')+'</span><div class="st"><strong>'+e(S.title)+'</strong></div><div style="white-space:pre-line">'+e(t.join('\n'))+'</div><a href="'+e(S.source_url)+'">Open the SAIS home page</a></div>'}
 else{document.getElementById('meta').textContent+=' Sticky notice: none live when checked at '+uk(S.checked_at)+' UK time.'}
+})();
+function showTab(t){var d=t!=='tools';document.getElementById('panel_data').hidden=!d;document.getElementById('panel_tools').hidden=d;document.getElementById('tab_data').className='tab'+(d?' on':'');document.getElementById('tab_tools').className='tab'+(d?'':' on');
+ try{if(typeof location!=='undefined')location.hash=d?'':'tools'}catch(x){}}
+try{if(typeof location!=='undefined'&&location.hash==='#tools')showTab('tools')}catch(x){}
+(function(){
+var box=document.getElementById('dlog');
+var today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'});
+var DIRS=['N','NE','E','SE','S','SW','W','NW'];
+var H=(D.history||D.reports||[]).filter(function(r){return!r.not_retrieved&&!r.pdf_only}).sort(function(a,b){return(pub(a)||'')<(pub(b)||'')?1:-1});
+var L=H[0],pd='';
+if(L){var rows=[['Observed weather',L.observed_weather],['Forecast weather',L.forecast_weather],['Mountain conditions',L.mountain_conditions]].filter(function(x){return x[1]});
+ pd='<div class="pubbox"><strong>Published by SAIS, report of '+e(fdate(pub(L)))+'</strong> (<a href="'+e(L.source_url)+'">original report</a>)<dl>'+(rows.length?rows.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+e(x[1])+'</dd>'}).join(''):'<dt>Weather and conditions</dt><dd>Not published in the report collected.</dd>')+'</dl></div>'}
+else pd='<div class="pubbox">No full SAIS report has been collected yet, so no published weather or conditions text can be shown here. Use the links below.</div>';
+box.innerHTML='<p class="sub">First task in the forecasting workflow: complete the Daily Log. Take the readings from the sources linked below and enter them here; the boxes make a line you can copy into the log. Nothing here is filled in automatically, and nothing is estimated.</p>'
++'<div class="dl">'
++'<div class="fld"><b>1. Summit air temp</b><input id="dl_t" type="number" step="0.1" aria-label="Summit air temperature in degrees C"> \u00b0C<span class="hint">Cairn Gorm summit (Moray). Use the latest <em>recorded</em> value: <a href="https://weather.metoffice.gov.uk/observations/gfjkvjeuz#?date='+today+'">Met Office observations for today</a> (the forecast page also has a last three days tab).</span></div>'
++'<div class="fld"><b>2. Wind speed (gusts)</b><input id="dl_w1" type="number" min="0" aria-label="Wind speed from"> \u2013 <input id="dl_w2" type="number" min="0" aria-label="Gust to"> mph<span class="hint">Shown as a range, for example 12\u201320.</span></div>'
++'<div class="fld"><b>3. Wind direction</b><select id="dl_d" aria-label="Wind direction"><option value="">Not entered</option>'+DIRS.map(function(d){return'<option>'+d+'</option>'}).join('')+'</select></div>'
++'<div class="fld wide"><b>4. Weather considerations and ground conditions for the excursion</b><textarea id="dl_c" aria-label="Weather considerations and ground conditions"></textarea></div>'
++'<div class="fld wide"><b>Snow or weather warnings in place</b><textarea id="dl_x" aria-label="Warnings in place" style="min-height:60px"></textarea><span class="hint">Check the <a href="https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings">Met Office warnings page</a> and the SAIS home page. Type \u201cnone in place\u201d only once you have checked.</span></div>'
++'</div>'
++pd
++'<div class="btns"><button type="button" class="btn" id="dl_copy">Copy log text</button><span class="mut sm" id="dl_msg" role="status"></span></div>'
++'<textarea id="dl_txt" readonly rows="6" aria-label="Daily log text" style="min-height:130px"></textarea>';
+var g=function(i){return document.getElementById(i)};
+function text(){var v=function(i){return String(g(i).value||'')},t=v('dl_t'),a=v('dl_w1'),z=v('dl_w2'),d=v('dl_d'),c=v('dl_c').trim(),x=v('dl_x').trim();
+ var w=a!==''&&z!==''?a+'\u2013'+z+' mph':(a!==''||z!==''?(a!==''?a:z)+' mph':'not entered');
+ return['Daily Log \u2013 '+fdate(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+ 'Summit air temp (Cairn Gorm): '+(t!==''?t+'\u00b0C':'not entered'),'Wind speed (gusts): '+w,'Wind direction: '+(d||'not entered'),
+ 'Weather considerations and ground conditions: '+(c||'not entered'),'Snow or weather warnings in place: '+(x||'not entered')].join('\n')}
+function upd(){g('dl_txt').value=text()}
+['dl_t','dl_w1','dl_w2','dl_d','dl_c','dl_x'].forEach(function(i){var el=g(i);el.oninput=upd;el.onchange=upd});
+g('dl_copy').onclick=function(){upd();var t=g('dl_txt').value,m=g('dl_msg');
+ function done(ok){m.textContent=ok?'Copied.':'Could not copy: select the text and copy it.'}
+ try{navigator.clipboard.writeText(t).then(function(){done(1)},function(){done(0)})}catch(x){var s=g('dl_txt');s.select();try{done(document.execCommand('copy'))}catch(y){done(0)}}};
+upd();
 })();
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
