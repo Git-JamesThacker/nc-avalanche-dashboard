@@ -188,7 +188,7 @@ def test_daily_log_fields_and_published_text(tmp_path):
     dl = o["dlog"]
     for x in ("Summit air temp", "Wind speed (gusts)", "Wind direction", "Weather considerations and ground conditions", "Snow or weather warnings in place", "weather.metoffice.gov.uk/observations/gfjkvjeuz#?date=20"):
         assert x in dl
-    assert dl.count("<option>") == 8 and "Published by SAIS, report of" in dl
+    assert dl.count("<option>") == 16 and "Published by SAIS, report of" in dl
     assert "undefined" not in dl and "NaN" not in dl
     assert len(re.findall(r'id="dl_txt"', dl)) == 1 and 'id="sm_txt"' not in dl
 
@@ -202,3 +202,35 @@ def test_daily_log_text_follows_the_boxes_and_tabs_switch(tmp_path):
     assert x["txt"].splitlines()[1:] == ["Summit air temp (Cairn Gorm): -2.5\u00b0C", "Wind speed (gusts): 12\u201320 mph", "Wind direction: NW",
                                          "Weather considerations and ground conditions: Icy paths above 1000 m", "Snow or weather warnings in place: not entered"]
     assert x["after"] == [True, False, "tab on"] and x["back"] == [False, True]
+
+
+def _met_build(tmp_path, met):
+    rep = {"report_id": 1, "feed_date": "2026-12-24", "source_url": "https://x", "pdf_urls": [], "pdf_only": False, "warnings": [], "problems": [], "forecast_valid_from": "2026-12-24T18:00:00", "forecast_valid_to": "2026-12-25T18:00:00"}
+    f = tmp_path / "m.json"
+    f.write_text(json.dumps({"generated_at": "2026-12-27T06:00:00+00:00", "reports": [rep], "history": [rep], "profiles": [], "failures": []}))
+    mp = tmp_path / "met.json"
+    mp.write_text(json.dumps(met))
+    build_site.build(f, tmp_path / "m.html", tmp_path / "none.json", mp)
+    return (tmp_path / "m.html").read_text()
+
+
+def test_met_office_recorded_values_fill_the_daily_log_and_say_where_they_came_from(tmp_path):
+    from datetime import datetime, timezone
+    met = {"ok": True, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "station": "Cairn Gorm Summit (Moray)", "source_url": "https://weather.metoffice.gov.uk/observations/gfjkvjeuz", "error": None,
+           "temp": {"c": -4.6, "date": "2027-01-01", "time": "01:00"}, "wind": {"mph": 12.0, "gust_mph": 20.0, "dir": "NNW", "date": "2027-01-01", "time": "01:00"}}
+    html = _met_build(tmp_path, met)
+    extra = "(document.getElementById('dl_txt'),{t:els.dl_t.value,w1:els.dl_w1.value,w2:els.dl_w2.value,d:els.dl_d.value,txt:els.dl_txt.value})"
+    o = run_js(html, extra)
+    assert "Recorded at Cairn Gorm Summit (Moray)" in o["dlog"] and "-4.6\u00b0C" in o["dlog"] and "These are recorded values, not forecast" in o["dlog"] and "Not current" not in o["dlog"]
+    x = o["extra"]
+    assert (x["t"], x["w1"], x["w2"], x["d"]) == ("-4.6", "12", "20", "NNW")
+    lines = x["txt"].splitlines()
+    assert lines[1] == "Summit air temp (Cairn Gorm): -4.6\u00b0C (Met Office, recorded 01:00)" and lines[2].startswith("Wind speed (gusts): 12\u201320 mph (Met Office, recorded 01:00)") and lines[3] == "Wind direction: NNW (Met Office, 16-point)"
+
+def test_met_office_failure_or_stale_reading_is_flagged_and_not_filled_in(tmp_path):
+    failed = {"ok": False, "checked_at": "2027-01-01T22:00:00+00:00", "error": "ObsError: page structure changed", "source_url": "https://m", "station": "Cairn Gorm Summit (Moray)",
+              "last_good": {"ok": True, "checked_at": "2027-01-01T08:00:00+00:00", "source_url": "https://m", "station": "Cairn Gorm Summit (Moray)", "temp": {"c": -3.0, "date": "2027-01-01", "time": "07:00"}, "wind": None}}
+    o = run_js(_met_build(tmp_path, failed), "(document.getElementById('dl_txt'),els.dl_t.value||'')")
+    assert "Not current" in o["dlog"] and "last good reading" in o["dlog"] and o["extra"] == ""
+    none = run_js(_met_build(tmp_path, {"ok": False, "checked_at": "T", "error": "ObsError: x", "source_url": "https://m"}))
+    assert "Met Office observations not available" in none["dlog"]

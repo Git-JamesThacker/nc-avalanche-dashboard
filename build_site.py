@@ -175,13 +175,26 @@ try{if(typeof location!=='undefined'&&location.hash==='#tools')showTab('tools')}
 (function(){
 var box=document.getElementById('dlog');
 var today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'});
-var DIRS=['N','NE','E','SE','S','SW','W','NW'];
+var DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 var H=(D.history||D.reports||[]).filter(function(r){return!r.not_retrieved&&!r.pdf_only}).sort(function(a,b){return(pub(a)||'')<(pub(b)||'')?1:-1});
 var L=H[0],pd='';
 if(L){var rows=[['Observed weather',L.observed_weather],['Forecast weather',L.forecast_weather],['Mountain conditions',L.mountain_conditions]].filter(function(x){return x[1]});
  pd='<div class="pubbox"><strong>Published by SAIS, report of '+e(fdate(pub(L)))+'</strong> (<a href="'+e(L.source_url)+'">original report</a>)<dl>'+(rows.length?rows.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+e(x[1])+'</dd>'}).join(''):'<dt>Weather and conditions</dt><dd>Not published in the report collected.</dd>')+'</dl></div>'}
 else pd='<div class="pubbox">No full SAIS report has been collected yet, so no published weather or conditions text can be shown here. Use the links below.</div>';
-box.innerHTML='<p class="sub">First task in the forecasting workflow: complete the Daily Log. Take the readings from the sources linked below and enter them here; the boxes make a line you can copy into the log. Nothing here is filled in automatically, and nothing is estimated.</p>'
+var M=D.met,mo='',PRE={},mok=false;
+function when(o){return o?e(o.time)+' '+e(fdate(o.date))+' (as labelled on the Met Office page)':''}
+function ftxt(o){return o.temp||o.wind?o:null}
+if(M&&(M.ok||M.last_good)){var O=M.ok?M:M.last_good,age=(Date.now()-new Date(M.checked_at))/36e5,fresh=M.ok&&age<=5;
+ mo='<div class="pubbox"><strong>Recorded at '+e(M.station||'Cairn Gorm Summit')+'</strong> (<a href="'+e(M.source_url)+'">Met Office observations</a>)<dl>'
+ +'<dt>Air temperature</dt><dd>'+(O.temp?e(O.temp.c.toFixed(1))+'\u00b0C, recorded '+when(O.temp):'No recorded value')+'</dd>'
+ +'<dt>Wind speed to gust</dt><dd>'+(O.wind?e(O.wind.mph)+'\u2013'+e(O.wind.gust_mph)+' mph, recorded '+when(O.wind):'No recorded value')+'</dd>'
+ +'<dt>Wind direction</dt><dd>'+(O.wind&&O.wind.dir?e(O.wind.dir)+' (as published, 16-point)':'Not available')+'</dd></dl>'
+ +'<div class="mut sm">Read by the dashboard at '+e(new Date(O.checked_at).toLocaleString('en-GB',{timeZone:'Europe/London'}))+' UK time. These are recorded values, not forecast.</div>'
+ +(fresh?'':'<div class="note" style="margin-top:8px"><strong>Not current:</strong> '+(M.ok?'the last read was more than 5 hours ago.':'the latest read failed ('+e(M.error||'error')+'); this is the last good reading.')+' Check the Met Office page and type the values in.</div>')+'</div>';
+ if(fresh){mok=true;if(O.temp)PRE.t=String(O.temp.c);if(O.wind){PRE.w1=String(O.wind.mph);PRE.w2=String(O.wind.gust_mph);if(O.wind.dir)PRE.d=O.wind.dir}PRE.tt=O.temp&&O.temp.time;PRE.wt=O.wind&&O.wind.time}}
+else if(M){mo='<div class="note"><strong>Met Office observations not available:</strong> '+e(M.error||'no data')+'. Use the link in box 1 and type the values in.</div>'}
+else mo='<div class="note"><strong>Met Office observations not collected yet.</strong> Use the link in box 1 and type the values in.</div>';
+box.innerHTML='<p class="sub">First task in the forecasting workflow: complete the Daily Log. The recorded temperature and wind are read from the Met Office page and filled in below; you can overtype them. Weather considerations, ground conditions and warnings are typed in. Nothing is estimated.</p>'+mo
 +'<div class="dl">'
 +'<div class="fld"><b>1. Summit air temp</b><input id="dl_t" type="number" step="0.1" aria-label="Summit air temperature in degrees C"> \u00b0C<span class="hint">Cairn Gorm summit (Moray). Use the latest <em>recorded</em> value: <a href="https://weather.metoffice.gov.uk/observations/gfjkvjeuz#?date='+today+'">Met Office observations for today</a> (the forecast page also has a last three days tab).</span></div>'
 +'<div class="fld"><b>2. Wind speed (gusts)</b><input id="dl_w1" type="number" min="0" aria-label="Wind speed from"> \u2013 <input id="dl_w2" type="number" min="0" aria-label="Gust to"> mph<span class="hint">Shown as a range, for example 12\u201320.</span></div>'
@@ -193,10 +206,11 @@ box.innerHTML='<p class="sub">First task in the forecasting workflow: complete t
 +'<div class="btns"><button type="button" class="btn" id="dl_copy">Copy log text</button><span class="mut sm" id="dl_msg" role="status"></span></div>'
 +'<textarea id="dl_txt" readonly rows="6" aria-label="Daily log text" style="min-height:130px"></textarea>';
 var g=function(i){return document.getElementById(i)};
+if(mok){[['dl_t','t'],['dl_w1','w1'],['dl_w2','w2'],['dl_d','d']].forEach(function(p){if(PRE[p[1]]!=null)g(p[0]).value=PRE[p[1]]})}
 function text(){var v=function(i){return String(g(i).value||'')},t=v('dl_t'),a=v('dl_w1'),z=v('dl_w2'),d=v('dl_d'),c=v('dl_c').trim(),x=v('dl_x').trim();
  var w=a!==''&&z!==''?a+'\u2013'+z+' mph':(a!==''||z!==''?(a!==''?a:z)+' mph':'not entered');
  return['Daily Log \u2013 '+fdate(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
- 'Summit air temp (Cairn Gorm): '+(t!==''?t+'\u00b0C':'not entered'),'Wind speed (gusts): '+w,'Wind direction: '+(d||'not entered'),
+ 'Summit air temp (Cairn Gorm): '+(t!==''?t+'\u00b0C'+(mok&&t===PRE.t?' (Met Office, recorded '+PRE.tt+')':''):'not entered'),'Wind speed (gusts): '+w+(mok&&a===PRE.w1&&z===PRE.w2?' (Met Office, recorded '+PRE.wt+')':''),'Wind direction: '+(d||'not entered')+(mok&&d&&d===PRE.d?' (Met Office, 16-point)':''),
  'Weather considerations and ground conditions: '+(c||'not entered'),'Snow or weather warnings in place: '+(x||'not entered')].join('\n')}
 function upd(){g('dl_txt').value=text()}
 ['dl_t','dl_w1','dl_w2','dl_d','dl_c','dl_x'].forEach(function(i){var el=g(i);el.oninput=upd;el.onchange=upd});
@@ -337,11 +351,13 @@ def _copilot_url(url):
     return url if ok else DEFAULT_COPILOT
 
 
-def build(data_path="data/reports.json", out="site/index.html", sticky_path="data/sticky.json"):
+def build(data_path="data/reports.json", out="site/index.html", sticky_path="data/sticky.json", met_path="data/met_obs.json"):
     dp = pathlib.Path(data_path)
     data = json.loads(dp.read_text()) if dp.exists() else {"generated_at": "1970-01-01T00:00:00+00:00", "reports": [], "profiles": [], "failures": [{"source": "no data yet", "error": "no report collection has run yet"}]}
     sp = pathlib.Path(sticky_path)
     data["sticky"] = json.loads(sp.read_text()) if sp.exists() else None
+    mp = pathlib.Path(met_path)
+    data["met"] = json.loads(mp.read_text()) if mp.exists() else None
     data["config"] = {"copilot_url": _copilot_url(os.environ.get("COPILOT_URL"))}
     blob = json.dumps(data).replace("</", "<\\/")
     p = pathlib.Path(out)
